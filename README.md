@@ -1,6 +1,14 @@
-# 金丝熊桌宠（Pixel Hamster Pet）
+# Pixel Hamster Pet
 
 一只住在 Windows 桌面上、手绘质感更生动的金丝熊仓鼠。可以自定义毛色、花纹、体型、性别、性格、名字和年龄，看它理毛、嗅探、伸懒腰，拿出跑轮让它跑一会儿，或在桌面撒点零食等它自己跑过去吃。
+
+<p align="center">
+  <img src="docs/media/idle.gif" width="180" alt="idle" />
+  <img src="docs/media/walk.gif" width="180" alt="walk" />
+  <img src="docs/media/run.gif" width="180" alt="run" />
+  <img src="docs/media/eat.gif" width="180" alt="eat" />
+</p>
+<p align="center"><sub>待机 · 溜达 · 跑轮 · 吃东西</sub></p>
 
 ## 功能
 

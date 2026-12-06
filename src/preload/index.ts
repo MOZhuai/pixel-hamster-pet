@@ -7,9 +7,11 @@ import type {
   ExportResult,
   HamsterApi,
   ImportResult,
+  PetBounds,
   PetConfig,
   PetStats,
-  SaveData
+  SaveData,
+  TreatInfo
 } from '../shared/types'
 
 function onChannel<T>(channel: string, callback: (payload: T) => void): () => void {
@@ -25,16 +27,12 @@ const api: HamsterApi = {
   getConfig: () => ipcRenderer.invoke(IPC.saveGet).then((save: SaveData | null) => save?.config ?? null),
   getStats: () => ipcRenderer.invoke(IPC.statsGet) as Promise<PetStats | null>,
   getAgeInfo: () => ipcRenderer.invoke(IPC.ageInfo) as Promise<AgeInfo | null>,
-  getBestScore: () => ipcRenderer.invoke(IPC.bestScore) as Promise<number>,
   saveConfig: (config: PetConfig) => ipcRenderer.invoke(IPC.configSave, config) as Promise<PetConfig>,
   action: (type: ActionType) => ipcRenderer.invoke(IPC.action, type) as Promise<ActionResult | null>,
-  gameResult: (score: number) =>
-    ipcRenderer.invoke(IPC.gameResult, score) as Promise<{ stats: PetStats; bestScore: number } | null>,
   exportConfig: () => ipcRenderer.invoke(IPC.exportConfig) as Promise<ExportResult>,
   importConfig: () => ipcRenderer.invoke(IPC.importConfig) as Promise<ImportResult>,
   resetPet: () => ipcRenderer.invoke(IPC.resetPet) as Promise<void>,
   openSettings: () => ipcRenderer.invoke(IPC.openSettings) as Promise<void>,
-  openGame: () => ipcRenderer.invoke(IPC.openGame) as Promise<void>,
   closeWindow: () => ipcRenderer.invoke(IPC.closeWindow) as Promise<void>,
   hidePet: () => ipcRenderer.invoke(IPC.hidePet) as Promise<void>,
   quit: () => ipcRenderer.invoke(IPC.quit) as Promise<void>,
@@ -47,10 +45,13 @@ const api: HamsterApi = {
   nudge: (dx: number, dy: number) => ipcRenderer.send(IPC.nudge, dx, dy),
   setInteractive: (value: boolean) => ipcRenderer.send(IPC.setInteractive, value),
   showMenu: () => ipcRenderer.send(IPC.menu),
+  placeTreat: () => ipcRenderer.invoke(IPC.treatPlace) as Promise<TreatInfo | null>,
+  consumeTreat: (id: string) => ipcRenderer.invoke(IPC.treatConsume, id) as Promise<void>,
+  getPetBounds: () => ipcRenderer.invoke(IPC.petBounds) as Promise<PetBounds | null>,
   onAction: (callback) => onChannel(IPC.eventAction, callback),
   onConfigChanged: (callback) => onChannel(IPC.eventConfig, callback),
   onStatsChanged: (callback) => onChannel(IPC.eventStats, callback),
-  onGameResult: (callback) => onChannel(IPC.eventGame, callback)
+  onTreatChanged: (callback) => onChannel(IPC.eventTreat, callback)
 }
 
 contextBridge.exposeInMainWorld('hamster', api)

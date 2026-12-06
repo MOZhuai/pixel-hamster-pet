@@ -1,8 +1,17 @@
 import { CONFIG_VERSION, SAVE_VERSION } from './constants'
-import { ACCESSORIES, BODY_PRESETS, createDefaultConfig, createId, GENDERS, PALETTES, PERSONALITIES } from './defaults'
+import {
+  ACCESSORIES,
+  BODY_PRESETS,
+  createDefaultConfig,
+  createId,
+  GENDERS,
+  PALETTES,
+  PATTERNS,
+  PERSONALITIES
+} from './defaults'
 import { clamp } from './color'
 import { normalizeStats } from './stats'
-import type { AccessoryId, Gender, PersonalityId, PetConfig, SaveData } from './types'
+import type { AccessoryId, Gender, PatternId, PersonalityId, PetConfig, SaveData } from './types'
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
@@ -47,12 +56,17 @@ function readAccessory(value: unknown, fallback: AccessoryId): AccessoryId {
   return ACCESSORIES.some((item) => item.id === value) ? (value as AccessoryId) : fallback
 }
 
+function readPattern(value: unknown, fallback: PatternId): PatternId {
+  return PATTERNS.some((item) => item.id === value) ? (value as PatternId) : fallback
+}
+
 export function normalizeConfig(raw: unknown, now = Date.now()): PetConfig {
   const defaults = createDefaultConfig(now)
   const source = asRecord(raw)
   const appearance = asRecord(source.appearance)
   const age = asRecord(source.age)
   const preferences = asRecord(source.preferences)
+  const furColor = readColor(appearance.furColor, defaults.appearance.furColor)
 
   return {
     version: CONFIG_VERSION,
@@ -61,8 +75,10 @@ export function normalizeConfig(raw: unknown, now = Date.now()): PetConfig {
     gender: readGender(source.gender, defaults.gender),
     personality: readPersonality(source.personality, defaults.personality),
     appearance: {
-      furColor: readColor(appearance.furColor, defaults.appearance.furColor),
+      furColor,
       accentColor: readColor(appearance.accentColor, defaults.appearance.accentColor),
+      pattern: readPattern(appearance.pattern, defaults.appearance.pattern),
+      patternColor: readColor(appearance.patternColor, defaults.appearance.patternColor),
       bodyRoundness: readNumber(appearance.bodyRoundness, defaults.appearance.bodyRoundness, 0, 100),
       bodyHeight: readNumber(appearance.bodyHeight, defaults.appearance.bodyHeight, 70, 130),
       accessory: readAccessory(appearance.accessory, defaults.appearance.accessory)
@@ -88,12 +104,10 @@ export function normalizeConfig(raw: unknown, now = Date.now()): PetConfig {
 export function normalizeSaveData(raw: unknown, now = Date.now()): SaveData {
   const source = asRecord(raw)
   const hasConfig = typeof source.config === 'object' && source.config !== null
-  const bestScoreRaw = source.bestScore
   return {
     version: SAVE_VERSION,
     config: hasConfig ? normalizeConfig(source.config, now) : null,
-    stats: typeof source.stats === 'object' && source.stats !== null ? normalizeStats(source.stats, now) : null,
-    bestScore: typeof bestScoreRaw === 'number' && Number.isFinite(bestScoreRaw) ? Math.max(0, Math.floor(bestScoreRaw)) : 0
+    stats: typeof source.stats === 'object' && source.stats !== null ? normalizeStats(source.stats, now) : null
   }
 }
 

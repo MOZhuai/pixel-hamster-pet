@@ -38,6 +38,15 @@ describe('stats', () => {
     expect(played.energy).toBe(86)
     expect(played.hunger).toBe(88)
     expect(played.hygiene).toBe(94)
+
+    const wheel = applyAction(stats, 'wheel', now)
+    expect(wheel.mood).toBe(100)
+    expect(wheel.energy).toBe(84)
+    expect(wheel.hunger).toBe(89)
+
+    const treat = applyAction({ ...stats, hunger: 40 }, 'treat', now)
+    expect(treat.hunger).toBe(62)
+    expect(treat.mood).toBe(100)
   })
 
   it('reports needs and mood labels', () => {

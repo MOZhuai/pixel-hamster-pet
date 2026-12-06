@@ -70,6 +70,26 @@ export function applyAction(stats: PetStats, type: ActionType, now = Date.now())
       next.hunger -= 7
       next.hygiene -= 5
       break
+    case 'wheel':
+      next.mood += 16
+      next.energy -= 14
+      next.hunger -= 6
+      next.hygiene -= 2
+      break
+    case 'treat':
+      next.hunger += 22
+      next.mood += 10
+      next.energy += 2
+      next.hygiene -= 1
+      break
+    case 'groom':
+      next.hygiene += 12
+      next.mood += 4
+      break
+    case 'sniff':
+      next.mood += 5
+      next.energy -= 2
+      break
     case 'sleep':
       next.energy += 45
       next.mood += 4

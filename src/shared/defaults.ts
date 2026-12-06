@@ -4,6 +4,7 @@ import type {
   BodyPreset,
   Gender,
   Palette,
+  PatternPreset,
   Personality,
   PersonalityId,
   PetConfig,
@@ -72,6 +73,15 @@ export const PALETTES: Palette[] = [
   { id: 'rose', label: '玫瑰金', furColor: '#d98c6a', accentColor: '#f4c3ae' }
 ]
 
+export const PATTERNS: PatternPreset[] = [
+  { id: 'none', label: '纯色', description: '干净利落的单色毛皮' },
+  { id: 'banded', label: '虎纹', description: '背部和两侧的横向条纹' },
+  { id: 'saddle', label: '披肩', description: '头背相连的深色披肩纹' },
+  { id: 'speckled', label: '芝麻点', description: '散落在身上的细小斑点' },
+  { id: 'masked', label: '眼罩', description: '眼圈与脸颊的深色面罩' },
+  { id: 'patch', label: '拼色', description: '不对称的大块拼色斑' }
+]
+
 export const BODY_PRESETS: BodyPreset[] = [
   { id: 'slim', label: '瘦长', bodyRoundness: 20, bodyHeight: 114 },
   { id: 'standard', label: '标准', bodyRoundness: 50, bodyHeight: 100 },
@@ -110,6 +120,8 @@ export function createDefaultConfig(now = Date.now()): PetConfig {
     appearance: {
       furColor: PALETTES[0].furColor,
       accentColor: PALETTES[0].accentColor,
+      pattern: 'none',
+      patternColor: '#8a5a33',
       bodyRoundness: 60,
       bodyHeight: 100,
       accessory: 'none'

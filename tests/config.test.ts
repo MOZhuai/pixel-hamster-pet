@@ -15,6 +15,8 @@ describe('config', () => {
     expect(config.name).toBe('小金')
     expect(config.personality).toBe('lively')
     expect(config.appearance.furColor).toBe('#e0a03c')
+    expect(config.appearance.pattern).toBe('none')
+    expect(config.appearance.patternColor).toBe('#8a5a33')
     expect(config.age.growthPerRealDay).toBe(1)
     expect(config.preferences.scale).toBe(1)
     expect(config.createdAt).toBe(new Date(now).toISOString())
@@ -29,6 +31,8 @@ describe('config', () => {
         appearance: {
           furColor: 'red',
           accentColor: '#ABCDEF',
+          pattern: 'tiger',
+          patternColor: '#123456',
           bodyRoundness: 500,
           bodyHeight: -10,
           accessory: 'crown'
@@ -43,6 +47,8 @@ describe('config', () => {
     expect(config.personality).toBe('lively')
     expect(config.appearance.furColor).toBe('#e0a03c')
     expect(config.appearance.accentColor).toBe('#abcdef')
+    expect(config.appearance.pattern).toBe('none')
+    expect(config.appearance.patternColor).toBe('#123456')
     expect(config.appearance.bodyRoundness).toBe(100)
     expect(config.appearance.bodyHeight).toBe(70)
     expect(config.appearance.accessory).toBe('none')
@@ -57,10 +63,12 @@ describe('config', () => {
     const original = createDefaultConfig(now)
     original.name = '瓜子'
     original.appearance.accessory = 'bow'
+    original.appearance.pattern = 'saddle'
     original.preferences.wander = false
     const parsed = parseImportedConfig(createExportPayload(original, now), now)
     expect(parsed.name).toBe('瓜子')
     expect(parsed.appearance.accessory).toBe('bow')
+    expect(parsed.appearance.pattern).toBe('saddle')
     expect(parsed.preferences.wander).toBe(false)
     expect(parsed.id).toBe(original.id)
   })
@@ -71,9 +79,8 @@ describe('config', () => {
   })
 
   it('normalizes save data', () => {
-    const data = normalizeSaveData({ config: null, stats: { hunger: 40 }, bestScore: 12.9 }, now)
+    const data = normalizeSaveData({ config: null, stats: { hunger: 40 } }, now)
     expect(data.config).toBeNull()
     expect(data.stats?.hunger).toBe(40)
-    expect(data.bestScore).toBe(12)
   })
 })

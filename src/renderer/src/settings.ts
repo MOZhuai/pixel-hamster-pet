@@ -4,14 +4,17 @@ import {
   createDefaultConfig,
   GENDERS,
   PALETTES,
+  PATTERNS,
   PERSONALITIES,
   personalityById
 } from '../../shared/defaults'
 import { getAgeInfo, withBaseAgeDays, withFrozenAge } from '../../shared/age'
 import { clamp } from '../../shared/color'
 import { moodLabel } from '../../shared/stats'
-import type { AgeInfo, PetConfig, PetStats, PoseState } from '../../shared/types'
+import type { AgeInfo, Facing, PetConfig, PetStats, PoseState, ViewAngle } from '../../shared/types'
 import { drawHamster } from './hamster'
+
+const SIDE_POSES: PoseState[] = ['walk', 'run', 'sniff', 'stretch', 'dig', 'sleep']
 
 export function mountSettings(root: HTMLElement): void {
   root.innerHTML = `
@@ -20,18 +23,23 @@ export function mountSettings(root: HTMLElement): void {
         <div class="brand pixel-panel">
           <div class="brand-mark"></div>
           <div>
-            <div class="brand-title">像素金丝熊</div>
-            <div class="brand-sub">黄金仓鼠桌宠 · 像素风</div>
+            <div class="brand-title">金丝熊桌宠</div>
+            <div class="brand-sub">手绘质感 · 生动互动版</div>
           </div>
         </div>
         <div class="preview-card">
-          <canvas id="preview-canvas" class="preview-canvas" width="384" height="384"></canvas>
+          <canvas id="preview-canvas" class="preview-canvas" width="576" height="576"></canvas>
           <div class="pose-row" id="pose-row">
             <button class="pose-chip active" data-pose="idle">待机</button>
-            <button class="pose-chip" data-pose="happy">开心</button>
+            <button class="pose-chip" data-pose="walk">走路</button>
+            <button class="pose-chip" data-pose="run">跑轮</button>
+            <button class="pose-chip" data-pose="groom">理毛</button>
+            <button class="pose-chip" data-pose="sniff">嗅嗅</button>
+            <button class="pose-chip" data-pose="stretch">伸懒腰</button>
             <button class="pose-chip" data-pose="eat">吃东西</button>
             <button class="pose-chip" data-pose="sleep">睡觉</button>
-            <button class="pose-chip" data-pose="drag">被拎起</button>
+            <button class="pose-chip" data-pose="happy">开心</button>
+            <button class="pose-chip flip" id="pose-flip" type="button" title="切换朝向">换一面 ↔</button>
           </div>
           <div class="preview-meta">
             <div class="meta-line"><span>名字</span><strong id="meta-name">小金</strong></div>
@@ -49,7 +57,9 @@ export function mountSettings(root: HTMLElement): void {
             <button class="pixel-btn" data-action="feed">喂食</button>
             <button class="pixel-btn" data-action="pet">抚摸</button>
             <button class="pixel-btn" data-action="clean">清洁</button>
-            <button class="pixel-btn" data-action="play">玩耍</button>
+            <button class="pixel-btn" data-action="play">逗它玩</button>
+            <button class="pixel-btn" data-action="wheel">跑轮</button>
+            <button class="pixel-btn" data-action="treat">放零食</button>
             <button class="pixel-btn" data-action="sleep">睡觉</button>
           </div>
         </div>
@@ -84,7 +94,7 @@ export function mountSettings(root: HTMLElement): void {
           <div class="section pixel-panel">
             <div class="section-head">
               <div class="section-title">外观定制</div>
-              <div class="section-hint">毛色与体型都会实时预览</div>
+              <div class="section-hint">毛色、花纹与体型都会实时预览</div>
             </div>
             <div class="field-grid">
               <div class="field-label">毛色预设</div>
@@ -100,6 +110,15 @@ export function mountSettings(root: HTMLElement): void {
                 <span class="toggle-hint">主毛色</span>
                 <input id="input-accent" class="color-input" type="color" title="耳内 / 脸颊" />
                 <span class="toggle-hint">耳内与脸颊</span>
+              </div>
+              <div class="field-label">花纹</div>
+              <div class="segmented pattern-grid" id="pattern-group">
+                ${PATTERNS.map((item) => `<button data-pattern="${item.id}" title="${item.description}">${item.label}</button>`).join('')}
+              </div>
+              <div class="field-label">花纹颜色</div>
+              <div class="palette-row">
+                <input id="input-pattern-color" class="color-input" type="color" title="花纹颜色" />
+                <span class="toggle-hint">花纹 / 斑点颜色</span>
               </div>
               <div class="field-label">体型预设</div>
               <div class="segmented" id="body-preset-group">
@@ -165,15 +184,15 @@ export function mountSettings(root: HTMLElement): void {
 
           <div class="section pixel-panel">
             <div class="section-head">
-              <div class="section-title">数据管理</div>
-              <div class="section-hint" id="best-score">小游戏最高分：0</div>
+              <div class="section-title">互动与数据</div>
+              <div class="section-hint">右键桌宠可以随时投喂和互动</div>
             </div>
             <div class="data-row">
               <button class="pixel-btn" id="btn-export">导出配置</button>
               <button class="pixel-btn" id="btn-import">导入配置</button>
               <button class="pixel-btn danger" id="btn-reset">重置宠物</button>
             </div>
-            <div class="hint-text">配置会保存在本机用户目录，并自动保留最近 10 份备份。导出的 JSON 可以备份到别处或分享给朋友。</div>
+            <div class="hint-text">让它拿出跑轮跑一会儿，或在桌面撒点零食，它会自己跑过去吃。平时还会理毛、嗅探、伸懒腰、挖小坑。配置保存在本机用户目录，并自动保留最近 10 份备份。</div>
           </div>
         </div>
         <div class="footer-bar pixel-panel">
@@ -199,6 +218,7 @@ export function mountSettings(root: HTMLElement): void {
   const nameInput = el<HTMLInputElement>('#input-name')
   const furInput = el<HTMLInputElement>('#input-fur')
   const accentInput = el<HTMLInputElement>('#input-accent')
+  const patternColorInput = el<HTMLInputElement>('#input-pattern-color')
   const roundnessInput = el<HTMLInputElement>('#input-roundness')
   const heightInput = el<HTMLInputElement>('#input-height')
   const accessoryInput = el<HTMLSelectElement>('#input-accessory')
@@ -213,7 +233,6 @@ export function mountSettings(root: HTMLElement): void {
   const ageDisplay = el<HTMLDivElement>('#age-display')
   const statusEl = el<HTMLSpanElement>('#footer-status')
   const saveButton = el<HTMLButtonElement>('#btn-save')
-  const bestScoreEl = el<HTMLDivElement>('#best-score')
   const roundnessValue = el<HTMLSpanElement>('#val-roundness')
   const heightValue = el<HTMLSpanElement>('#val-height')
   const scaleValue = el<HTMLSpanElement>('#val-scale')
@@ -225,7 +244,13 @@ export function mountSettings(root: HTMLElement): void {
   let isNew = true
   let wasExisting = false
   let previewPose: PoseState = 'idle'
+  let previewFacing: Facing = 'right'
   let statusTimer = 0
+
+  function previewView(): ViewAngle {
+    if (previewPose === 'run') return 'side'
+    return SIDE_POSES.includes(previewPose) ? 'side' : 'front'
+  }
 
   function setStatus(text: string, kind: 'ok' | 'error' | '' = ''): void {
     statusEl.textContent = text
@@ -284,6 +309,7 @@ export function mountSettings(root: HTMLElement): void {
     nameInput.value = draft.name
     furInput.value = draft.appearance.furColor
     accentInput.value = draft.appearance.accentColor
+    patternColorInput.value = draft.appearance.patternColor
     roundnessInput.value = String(draft.appearance.bodyRoundness)
     heightInput.value = String(draft.appearance.bodyHeight)
     accessoryInput.value = draft.appearance.accessory
@@ -300,6 +326,7 @@ export function mountSettings(root: HTMLElement): void {
     setActiveGroup('#gender-group button', 'data-gender', draft.gender)
     setActiveGroup('#personality-group button', 'data-personality', draft.personality)
     setActiveGroup('#body-preset-group button', 'data-preset', '')
+    setActiveGroup('#pattern-group button', 'data-pattern', draft.appearance.pattern)
     const matchedPalette = PALETTES.find(
       (item) =>
         item.furColor === draft.appearance.furColor.toLowerCase() &&
@@ -307,7 +334,6 @@ export function mountSettings(root: HTMLElement): void {
     )
     setActiveGroup('#palette-row button', 'data-palette', matchedPalette?.id ?? '')
     saveButton.textContent = isNew ? '创建宠物' : '保存设置'
-    bestScoreEl.textContent = '小游戏最高分：加载中…'
     updateMeta()
     updateStatsView()
   }
@@ -366,6 +392,20 @@ export function mountSettings(root: HTMLElement): void {
   accentInput.addEventListener('input', () => {
     draft.appearance.accentColor = accentInput.value
     setActiveGroup('#palette-row button', 'data-palette', '')
+  })
+
+  patternColorInput.addEventListener('input', () => {
+    draft.appearance.patternColor = patternColorInput.value
+  })
+
+  root.querySelectorAll<HTMLButtonElement>('#pattern-group button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const value = button.getAttribute('data-pattern')
+      const found = PATTERNS.find((item) => item.id === value)
+      if (!found) return
+      draft.appearance.pattern = found.id
+      setActiveGroup('#pattern-group button', 'data-pattern', found.id)
+    })
   })
 
   root.querySelectorAll<HTMLButtonElement>('#body-preset-group button').forEach((button) => {
@@ -435,22 +475,30 @@ export function mountSettings(root: HTMLElement): void {
     draft.preferences.autoLaunch = autolaunchInput.checked
   })
 
-  root.querySelectorAll<HTMLButtonElement>('#pose-row button').forEach((button) => {
+  root.querySelectorAll<HTMLButtonElement>('#pose-row button[data-pose]').forEach((button) => {
     button.addEventListener('click', () => {
       const value = button.getAttribute('data-pose') as PoseState | null
       if (!value) return
       previewPose = value
-      root.querySelectorAll('#pose-row button').forEach((node) => node.classList.remove('active'))
+      root.querySelectorAll('#pose-row button[data-pose]').forEach((node) => node.classList.remove('active'))
       button.classList.add('active')
     })
+  })
+
+  el<HTMLButtonElement>('#pose-flip').addEventListener('click', () => {
+    previewFacing = previewFacing === 'right' ? 'left' : 'right'
   })
 
   root.querySelectorAll<HTMLButtonElement>('#action-row button').forEach((button) => {
     button.addEventListener('click', async () => {
       const action = button.getAttribute('data-action')
       if (!action) return
+      if (action === 'treat') {
+        await window.hamster.placeTreat()
+        return
+      }
       const result = await window.hamster.action(
-        action as 'feed' | 'pet' | 'clean' | 'play' | 'sleep'
+        action as 'feed' | 'pet' | 'clean' | 'play' | 'sleep' | 'wheel'
       )
       if (result?.stats) {
         stats = result.stats
@@ -482,7 +530,7 @@ export function mountSettings(root: HTMLElement): void {
   })
 
   el<HTMLButtonElement>('#btn-reset').addEventListener('click', async () => {
-    if (!window.confirm('确定要重置宠物吗？当前配置和状态会被清空（最高分保留）。')) return
+    if (!window.confirm('确定要重置宠物吗？当前配置和状态会被清空。')) return
     await window.hamster.resetPet()
     loadConfig(createDefaultConfig(), true)
     stats = null
@@ -529,7 +577,13 @@ export function mountSettings(root: HTMLElement): void {
 
   window.requestAnimationFrame(function frame(now) {
     window.requestAnimationFrame(frame)
-    drawHamster(ctx, draft.appearance, previewPose, now)
+    drawHamster(ctx, draft.appearance, previewPose, now, {
+      view: previewView(),
+      facing: previewFacing,
+      stage: ageInfo?.stage,
+      wheel: previewPose === 'run',
+      wheelPhase: now / 1000 * 8
+    })
   })
 
   void (async () => {
@@ -544,8 +598,6 @@ export function mountSettings(root: HTMLElement): void {
       stats = await window.hamster.getStats()
     }
     updateStatsView()
-    const best = await window.hamster.getBestScore()
-    bestScoreEl.textContent = `小游戏最高分：${best}`
     window.setInterval(() => {
       if (!draft.age.frozen) {
         refreshAge()

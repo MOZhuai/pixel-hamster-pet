@@ -4,12 +4,25 @@ export type PersonalityId = 'lively' | 'lazy' | 'tsundere' | 'gentle' | 'timid'
 
 export type AccessoryId = 'none' | 'bow' | 'leaf' | 'scarf'
 
+export type PatternId = 'none' | 'banded' | 'saddle' | 'speckled' | 'masked' | 'patch'
+
 export type Stage = 'baby' | 'juvenile' | 'adult' | 'senior'
+
+export type ViewAngle = 'front' | 'side' | 'back'
+
+export type Facing = 'left' | 'right'
 
 export type PoseState =
   | 'idle'
   | 'walk'
+  | 'run'
   | 'eat'
+  | 'groom'
+  | 'sniff'
+  | 'stretch'
+  | 'chew'
+  | 'yawn'
+  | 'dig'
   | 'pet'
   | 'sleep'
   | 'drag'
@@ -17,11 +30,13 @@ export type PoseState =
   | 'play'
   | 'sad'
 
-export type ActionType = 'feed' | 'pet' | 'clean' | 'play' | 'sleep' | 'reset'
+export type ActionType = 'feed' | 'pet' | 'clean' | 'play' | 'sleep' | 'wheel' | 'treat' | 'groom' | 'sniff' | 'reset'
 
 export interface Appearance {
   furColor: string
   accentColor: string
+  pattern: PatternId
+  patternColor: string
   bodyRoundness: number
   bodyHeight: number
   accessory: AccessoryId
@@ -67,7 +82,6 @@ export interface SaveData {
   version: number
   config: PetConfig | null
   stats: PetStats | null
-  bestScore: number
 }
 
 export interface Personality {
@@ -89,6 +103,12 @@ export interface Palette {
   label: string
   furColor: string
   accentColor: string
+}
+
+export interface PatternPreset {
+  id: PatternId
+  label: string
+  description: string
 }
 
 export interface BodyPreset {
@@ -125,20 +145,30 @@ export interface ImportResult {
   error?: string
 }
 
+export interface TreatInfo {
+  id: string
+  x: number
+  y: number
+}
+
+export interface PetBounds {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface HamsterApi {
   getSave: () => Promise<SaveData | null>
   getConfig: () => Promise<PetConfig | null>
   getStats: () => Promise<PetStats | null>
   getAgeInfo: () => Promise<AgeInfo | null>
-  getBestScore: () => Promise<number>
   saveConfig: (config: PetConfig) => Promise<PetConfig>
   action: (type: ActionType) => Promise<ActionResult | null>
-  gameResult: (score: number) => Promise<{ stats: PetStats; bestScore: number } | null>
   exportConfig: () => Promise<ExportResult>
   importConfig: () => Promise<ImportResult>
   resetPet: () => Promise<void>
   openSettings: () => Promise<void>
-  openGame: () => Promise<void>
   closeWindow: () => Promise<void>
   hidePet: () => Promise<void>
   quit: () => Promise<void>
@@ -151,8 +181,11 @@ export interface HamsterApi {
   nudge: (dx: number, dy: number) => void
   setInteractive: (value: boolean) => void
   showMenu: (x?: number, y?: number) => void
+  placeTreat: () => Promise<TreatInfo | null>
+  consumeTreat: (id: string) => Promise<void>
+  getPetBounds: () => Promise<PetBounds | null>
   onAction: (callback: (payload: { type: ActionType; stats: PetStats }) => void) => () => void
   onConfigChanged: (callback: (config: PetConfig) => void) => () => void
   onStatsChanged: (callback: (stats: PetStats) => void) => () => void
-  onGameResult: (callback: (payload: { score: number; bestScore: number }) => void) => () => void
+  onTreatChanged: (callback: (info: TreatInfo | null) => void) => () => void
 }

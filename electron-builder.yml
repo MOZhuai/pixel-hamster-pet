@@ -31,7 +31,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: 像素金丝熊
+  shortcutName: 金丝熊桌宠
   installerLanguages:
     - zh_CN
   language: '2052'

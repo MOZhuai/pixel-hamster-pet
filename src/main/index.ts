@@ -19,17 +19,18 @@ import { applyAction, applyDecay } from '../shared/stats'
 import { createDefaultStats } from '../shared/defaults'
 import { getAgeDays, getAgeInfo } from '../shared/age'
 import { clamp } from '../shared/color'
-import type { ActionType, PetConfig, PetStats, SaveData } from '../shared/types'
+import type { ActionType, PetConfig, PetStats, SaveData, TreatInfo } from '../shared/types'
 import { PetStore } from './store'
 
 let petWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
-let gameWindow: BrowserWindow | null = null
+let treatWindow: BrowserWindow | null = null
+let treatInfo: TreatInfo | null = null
+let treatTimer: NodeJS.Timeout | null = null
 let tray: Tray | null = null
 let store: PetStore
 let config: PetConfig | null = null
 let stats: PetStats | null = null
-let bestScore = 0
 
 const preloadPath = join(__dirname, '../preload/index.js')
 const rendererDir = join(__dirname, '../renderer')
@@ -78,8 +79,7 @@ function snapshot(): SaveData {
   return {
     version: SAVE_VERSION,
     config,
-    stats: stats ? { ...stats } : null,
-    bestScore
+    stats: stats ? { ...stats } : null
   }
 }
 
@@ -166,6 +166,7 @@ function createPetWindow(): void {
   })
   petWindow.on('closed', () => {
     petWindow = null
+    closeTreat()
   })
   loadView(petWindow, 'pet')
 }
@@ -179,8 +180,8 @@ function createSettingsWindow(): void {
   settingsWindow = new BrowserWindow({
     width: WINDOW.settingsWidth,
     height: WINDOW.settingsHeight,
-    minWidth: 900,
-    minHeight: 680,
+    minWidth: 920,
+    minHeight: 700,
     title: `${APP_DISPLAY_NAME} · 设置`,
     icon: resourcePath('icon.png'),
     show: false,
@@ -195,30 +196,97 @@ function createSettingsWindow(): void {
   loadView(settingsWindow, 'settings')
 }
 
-function createGameWindow(): void {
-  if (!config) return
-  if (gameWindow && !gameWindow.isDestroyed()) {
-    gameWindow.show()
-    gameWindow.focus()
-    return
+function treatPoint(): { x: number; y: number } {
+  const display = petWindow && !petWindow.isDestroyed()
+    ? screen.getDisplayMatching(petWindow.getBounds())
+    : screen.getPrimaryDisplay()
+  const area = display.workArea
+  const size = WINDOW.treatSize
+  const petBounds = petWindow && !petWindow.isDestroyed() ? petWindow.getBounds() : null
+  const petCenterX = petBounds ? petBounds.x + petBounds.width / 2 : area.x + area.width / 2
+  const preferRight = petCenterX < area.x + area.width / 2
+  const leftStart = area.x + size
+  const leftEnd = area.x + area.width * 0.45
+  const rightStart = area.x + area.width * 0.55
+  const rightEnd = area.x + area.width - size
+  const minX = preferRight ? rightStart : leftStart
+  const maxX = preferRight ? rightEnd : leftEnd
+  const span = Math.max(40, maxX - minX)
+  const rawX = minX + Math.random() * span
+  const x = Math.round(clamp(rawX - size / 2, area.x, area.x + area.width - size))
+  const y = Math.round(clamp(area.y + area.height - size - 26, area.y, area.y + area.height - size))
+  return { x, y }
+}
+
+function closeTreat(notify = true): void {
+  if (treatTimer) {
+    clearTimeout(treatTimer)
+    treatTimer = null
   }
-  gameWindow = new BrowserWindow({
-    width: WINDOW.gameWidth,
-    height: WINDOW.gameHeight,
+  if (treatWindow && !treatWindow.isDestroyed()) {
+    treatWindow.destroy()
+  }
+  treatWindow = null
+  treatInfo = null
+  if (notify) {
+    broadcast(IPC.eventTreat, null)
+  }
+}
+
+function createTreatWindow(x: number, y: number): void {
+  const size = WINDOW.treatSize
+  treatWindow = new BrowserWindow({
+    width: size,
+    height: size,
+    x,
+    y,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
     resizable: false,
     maximizable: false,
-    title: '接瓜子 · 小游戏',
-    icon: resourcePath('icon.png'),
+    minimizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    hasShadow: false,
+    focusable: false,
     show: false,
-    autoHideMenuBar: true,
-    backgroundColor: '#201b2a',
+    title: `${APP_DISPLAY_NAME} · 零食`,
     webPreferences: baseWebPreferences()
   })
-  gameWindow.once('ready-to-show', () => gameWindow?.show())
-  gameWindow.on('closed', () => {
-    gameWindow = null
+  treatWindow.setAlwaysOnTop(true, 'floating')
+  treatWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+  treatWindow.setIgnoreMouseEvents(true, { forward: true })
+  treatWindow.once('ready-to-show', () => treatWindow?.showInactive())
+  treatWindow.on('closed', () => {
+    treatWindow = null
+    treatInfo = null
   })
-  loadView(gameWindow, 'game')
+  loadView(treatWindow, 'treat')
+}
+
+function placeTreat(): TreatInfo | null {
+  if (!config) return null
+  closeTreat(false)
+  const point = treatPoint()
+  const size = WINDOW.treatSize
+  createTreatWindow(point.x, point.y)
+  const info: TreatInfo = {
+    id: `treat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    x: point.x + size / 2,
+    y: point.y + size / 2
+  }
+  treatInfo = info
+  treatTimer = setTimeout(() => {
+    closeTreat()
+  }, 60000)
+  broadcast(IPC.eventTreat, info)
+  return info
+}
+
+function consumeTreat(id: string): void {
+  if (!treatInfo || treatInfo.id !== id) return
+  closeTreat()
 }
 
 function togglePet(): void {
@@ -280,7 +348,9 @@ function buildTray(): void {
     { type: 'separator' },
     { label: visible ? '隐藏桌宠' : '显示桌宠', enabled: !!config, click: togglePet },
     { label: '喂食', enabled: !!config, click: () => void handleAction('feed') },
-    { label: '接瓜子小游戏', enabled: !!config, click: createGameWindow },
+    { label: '拿出跑轮', enabled: !!config, click: () => void handleAction('wheel') },
+    { label: '在桌面放点吃的', enabled: !!config, click: () => placeTreat() },
+    { label: '逗它玩', enabled: !!config, click: () => void handleAction('play') },
     { label: '设置…', click: createSettingsWindow },
     { type: 'separator' },
     {
@@ -332,11 +402,14 @@ function showPetContextMenu(window: BrowserWindow): void {
   const menu = Menu.buildFromTemplate([
     { label: '抚摸', enabled: !!config, click: () => void handleAction('pet') },
     { label: '喂食', enabled: !!config, click: () => void handleAction('feed') },
+    { label: '拿出跑轮', enabled: !!config, click: () => void handleAction('wheel') },
+    { label: '在桌面放点吃的', enabled: !!config, click: () => placeTreat() },
+    { label: '理毛', enabled: !!config, click: () => void handleAction('groom') },
+    { label: '逗它玩', enabled: !!config, click: () => void handleAction('play') },
+    { label: '嗅一嗅', enabled: !!config, click: () => void handleAction('sniff') },
     { label: '清洁', enabled: !!config, click: () => void handleAction('clean') },
-    { label: '玩耍', enabled: !!config, click: () => void handleAction('play') },
     { label: '睡觉', enabled: !!config, click: () => void handleAction('sleep') },
     { type: 'separator' },
-    { label: '接瓜子小游戏', enabled: !!config, click: createGameWindow },
     { label: '设置…', click: createSettingsWindow },
     { type: 'separator' },
     {
@@ -373,8 +446,7 @@ function registerIpc(): void {
     return {
       version: SAVE_VERSION,
       config,
-      stats: current,
-      bestScore
+      stats: current
     }
   })
 
@@ -382,7 +454,16 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.ageInfo, () => (config ? getAgeInfo(config) : null))
 
-  ipcMain.handle(IPC.bestScore, () => bestScore)
+  ipcMain.handle(IPC.petBounds, () => {
+    if (!petWindow || petWindow.isDestroyed()) return null
+    return petWindow.getBounds()
+  })
+
+  ipcMain.handle(IPC.treatPlace, () => placeTreat())
+
+  ipcMain.handle(IPC.treatConsume, (_event, id: string) => {
+    if (typeof id === 'string') consumeTreat(id)
+  })
 
   ipcMain.handle(IPC.configSave, async (_event, input: unknown) => {
     const normalized = ensureConfigIdentity(normalizeConfig(input))
@@ -403,23 +484,6 @@ function registerIpc(): void {
   })
 
   ipcMain.handle(IPC.action, (_event, type: ActionType) => handleAction(type))
-
-  ipcMain.handle(IPC.gameResult, async (_event, score: number) => {
-    if (!config) return null
-    const safeScore = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0
-    const next = currentStats()
-    next.mood = clamp(next.mood + Math.min(25, safeScore * 1.2), 0, 100)
-    next.hunger = clamp(next.hunger + Math.min(15, safeScore * 0.5), 0, 100)
-    next.energy = clamp(next.energy - 8, 0, 100)
-    next.hygiene = clamp(next.hygiene - 4, 0, 100)
-    next.updatedAt = new Date().toISOString()
-    stats = next
-    bestScore = Math.max(bestScore, safeScore)
-    await persist()
-    broadcast(IPC.eventStats, stats)
-    broadcast(IPC.eventGame, { score: safeScore, bestScore })
-    return { stats, bestScore }
-  })
 
   ipcMain.handle(IPC.exportConfig, async () => {
     if (!config) return { ok: false, error: '还没有创建宠物' }
@@ -475,6 +539,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.resetPet, async () => {
     config = null
     stats = null
+    closeTreat()
     await persist()
     petWindow?.hide()
     buildTray()
@@ -483,10 +548,6 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.openSettings, () => {
     createSettingsWindow()
-  })
-
-  ipcMain.handle(IPC.openGame, () => {
-    createGameWindow()
   })
 
   ipcMain.handle(IPC.closeWindow, (event) => {
@@ -560,6 +621,10 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  if (treatTimer) {
+    clearTimeout(treatTimer)
+    treatTimer = null
+  }
   tray?.destroy()
   tray = null
 })
@@ -571,7 +636,6 @@ app
     store = new PetStore(app.getPath('userData'))
     const data = await store.load()
     config = data.config
-    bestScore = data.bestScore
     if (data.stats) {
       stats = applyDecay(data.stats, Date.now(), config?.personality ?? 'lively')
     }

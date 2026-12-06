@@ -426,61 +426,61 @@ export function drawHamster(
 
   switch (pose) {
     case 'walk': {
-      drawnRect = drawClip('walk', 100, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
+      drawnRect = drawClip('walk', 60, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
     case 'run': {
       if (options.wheel && props?.['wheel']) {
         drawProp(ctx, props['wheel'], 214, 214, 120, GROUND + 2)
       }
-      drawnRect = drawClip('run', 70, 150 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND - 6, flip)
+      drawnRect = drawClip('run', 40, 150 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND - 6, flip)
       break
     }
     case 'eat':
     case 'chew': {
-      drawnRect = drawClip('eat', 150, baseW, baseH, GROUND, false)
+      drawnRect = drawClip('eat', 90, baseW, baseH, GROUND, false)
       break
     }
     case 'groom': {
-      drawnRect = drawClip('groom', 180, baseW, baseH, GROUND, false)
+      drawnRect = drawClip('groom', 100, baseW, baseH, GROUND, false)
       break
     }
     case 'sniff': {
-      drawnRect = drawClip('sniff', 160, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
+      drawnRect = drawClip('sniff', 80, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
     case 'stretch':
     case 'yawn': {
-      drawnRect = drawClip('stretch', 150, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
+      drawnRect = drawClip('stretch', 90, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
     case 'dig': {
-      drawnRect = drawClip('dig', 100, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
+      drawnRect = drawClip('dig', 60, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
       drawShavings(ctx, drawnRect, t)
       break
     }
     case 'sleep': {
-      drawnRect = drawClip('sleep', 600, 150 * stageScale * bodyScaleX, 110 * stageScale * bodyScaleY, GROUND + 4, flip)
+      drawnRect = drawClip('sleep', 300, 150 * stageScale * bodyScaleX, 110 * stageScale * bodyScaleY, GROUND + 4, flip)
       drawZzz(ctx, drawnRect.x + drawnRect.w * 0.8, drawnRect.y + 12, t)
       break
     }
     case 'drag': {
-      drawnRect = drawClip('drag', 120, baseW, baseH, GROUND, false)
+      drawnRect = drawClip('drag', 60, baseW, baseH, GROUND, false)
       break
     }
     case 'happy': {
-      drawnRect = drawClip('happy', 110, baseW, baseH, GROUND, false)
+      drawnRect = drawClip('happy', 60, baseW, baseH, GROUND, false)
       drawSparkles(ctx, drawnRect, t)
       drawHearts(ctx, drawnRect, t)
       break
     }
     case 'play': {
-      drawnRect = drawClip('play', 120, baseW, baseH, GROUND, false)
+      drawnRect = drawClip('play', 60, baseW, baseH, GROUND, false)
       drawSparkles(ctx, drawnRect, t)
       break
     }
     case 'sad': {
-      drawnRect = drawClip('sad', 300, baseW, baseH, GROUND + 3, false)
+      drawnRect = drawClip('sad', 150, baseW, baseH, GROUND + 3, false)
       break
     }
     case 'idle':
@@ -494,7 +494,7 @@ export function drawHamster(
           scaleY: 1 + Math.sin(t * 1.3) * 0.01
         })
       } else {
-        drawnRect = drawClip('idle', 140, baseW, baseH, GROUND, false)
+        drawnRect = drawClip('idle', 80, baseW, baseH, GROUND, false)
       }
       break
     }

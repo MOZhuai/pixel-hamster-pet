@@ -12,7 +12,7 @@ import type {
   TreatInfo,
   ViewAngle
 } from '../../shared/types'
-import { drawHamster } from './hamster'
+import { drawHamster, initPixelAssets } from './hamster'
 
 const BASE_SIZE = WINDOW.petBase
 const TREAT_REACH = 66
@@ -559,6 +559,11 @@ export function mountPet(root: HTMLElement): void {
   })
 
   void (async () => {
+    try {
+      await initPixelAssets()
+    } catch (error) {
+      console.error('pixel assets failed to load', error)
+    }
     const save = await window.hamster.getSave()
     if (save?.config) {
       applyConfig(save.config)

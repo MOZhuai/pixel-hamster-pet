@@ -12,7 +12,8 @@ import { getAgeInfo, withBaseAgeDays, withFrozenAge } from '../../shared/age'
 import { clamp } from '../../shared/color'
 import { moodLabel } from '../../shared/stats'
 import type { AgeInfo, Facing, PetConfig, PetStats, PoseState, UpdateState, ViewAngle } from '../../shared/types'
-import { drawHamster } from './hamster'
+import { drawHamster, initPixelAssets } from './hamster'
+import { PIXEL_ASSET_URLS } from './pixel-assets'
 
 const SIDE_POSES: PoseState[] = ['walk', 'run', 'sniff', 'stretch', 'dig', 'sleep']
 
@@ -226,6 +227,12 @@ export function mountSettings(root: HTMLElement): void {
 
   const canvas = el<HTMLCanvasElement>('#preview-canvas')
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
+  const previewCard = root.querySelector<HTMLElement>('.preview-card')
+  if (previewCard) {
+    previewCard.style.backgroundImage = `linear-gradient(180deg, rgba(23, 19, 31, 0.24), rgba(23, 19, 31, 0.62)), url(${PIXEL_ASSET_URLS.scene})`
+    previewCard.style.backgroundSize = 'cover'
+    previewCard.style.backgroundPosition = 'center'
+  }
 
   const nameInput = el<HTMLInputElement>('#input-name')
   const furInput = el<HTMLInputElement>('#input-fur')
@@ -647,6 +654,11 @@ export function mountSettings(root: HTMLElement): void {
   })
 
   void (async () => {
+    try {
+      await initPixelAssets()
+    } catch (error) {
+      console.error('pixel assets failed to load', error)
+    }
     const save = await window.hamster.getSave()
     if (save?.config) {
       wasExisting = true

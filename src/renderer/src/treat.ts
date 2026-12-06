@@ -1,14 +1,8 @@
 import { WINDOW } from '../../shared/constants'
+import { getPropSprite, initPixelAssets, type SpriteAsset } from './hamster'
 
 const VIEW = WINDOW.treatSize
-
-interface Food {
-  kind: 'seed' | 'pumpkin' | 'carrot' | 'peanut'
-  x: number
-  y: number
-  rot: number
-  scale: number
-}
+const FOODS = ['seed', 'carrot', 'peanut'] as const
 
 export function mountTreat(root: HTMLElement): void {
   root.innerHTML = `
@@ -24,72 +18,40 @@ export function mountTreat(root: HTMLElement): void {
   if (!context) return
   const ctx: CanvasRenderingContext2D = context
 
-  const foods: Food[] = [
-    { kind: 'seed', x: -13, y: -2, rot: -0.35, scale: 1 },
-    { kind: 'seed', x: 2, y: 6, rot: 0.25, scale: 0.9 },
-    { kind: 'pumpkin', x: 14, y: -3, rot: 0.5, scale: 1 },
-    { kind: 'carrot', x: -2, y: -9, rot: -0.15, scale: 1 }
-  ]
+  let ready = false
+  void initPixelAssets()
+    .then(() => {
+      ready = true
+    })
+    .catch((error) => console.error('treat assets failed to load', error))
 
-  function drawFood(food: Food): void {
-    ctx.save()
-    ctx.translate(food.x, food.y)
-    ctx.rotate(food.rot)
-    ctx.scale(food.scale, food.scale)
-    if (food.kind === 'seed') {
-      const g = ctx.createLinearGradient(-4, -8, 4, 8)
-      g.addColorStop(0, '#3a2414')
-      g.addColorStop(0.5, '#5d3d22')
-      g.addColorStop(1, '#2e1b0e')
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.ellipse(0, 0, 4.6, 7.4, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#e7c98f'
-      ctx.beginPath()
-      ctx.ellipse(0, 0, 1.5, 5.6, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#f7e3b8'
-      ctx.beginPath()
-      ctx.ellipse(-0.6, -1, 0.5, 2.6, 0, 0, Math.PI * 2)
-      ctx.fill()
-    } else if (food.kind === 'pumpkin') {
-      const g = ctx.createLinearGradient(-5, -6, 5, 6)
-      g.addColorStop(0, '#6e8a45')
-      g.addColorStop(1, '#44602d')
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.ellipse(0, 0, 4.8, 6.2, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(240, 245, 220, 0.55)'
-      ctx.lineWidth = 0.8
-      ctx.beginPath()
-      ctx.ellipse(0, 0, 2.4, 5.2, 0, 0, Math.PI * 2)
-      ctx.stroke()
-    } else if (food.kind === 'carrot') {
-      const g = ctx.createLinearGradient(0, -6, 0, 6)
-      g.addColorStop(0, '#f7a24a')
-      g.addColorStop(1, '#d96b26')
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.moveTo(-4, -4)
-      ctx.quadraticCurveTo(4, -3, 3, 6)
-      ctx.quadraticCurveTo(0, 8, -3, 6)
-      ctx.quadraticCurveTo(-4, 0, -4, -4)
-      ctx.fill()
-      ctx.fillStyle = '#5e9a48'
-      ctx.beginPath()
-      ctx.ellipse(-1, -6, 2, 3.2, -0.5, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(255, 220, 160, 0.6)'
-      ctx.lineWidth = 0.7
-      ctx.beginPath()
-      ctx.moveTo(-1, -2)
-      ctx.lineTo(-2, 4)
-      ctx.stroke()
-    }
-    ctx.restore()
-    void food.kind
+  function drawSprite(sprite: SpriteAsset, targetW: number, targetH: number, cx: number, cy: number): void {
+    const scale = Math.min(targetW / sprite.bbox.w, targetH / sprite.bbox.h)
+    const w = sprite.bbox.w * scale
+    const h = sprite.bbox.h * scale
+    ctx.drawImage(
+      sprite.image,
+      sprite.bbox.x,
+      sprite.bbox.y,
+      sprite.bbox.w,
+      sprite.bbox.h,
+      Math.round(cx - w / 2),
+      Math.round(cy - h / 2),
+      Math.round(w),
+      Math.round(h)
+    )
+  }
+
+  function drawFallback(): void {
+    const cx = VIEW / 2
+    const cy = VIEW / 2 + 10
+    ctx.fillStyle = '#f3e7d3'
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, 26, 11, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#4a2f1b'
+    ctx.fillRect(cx - 10, cy - 6, 5, 8)
+    ctx.fillRect(cx + 6, cy - 5, 4, 8)
   }
 
   function frame(now: number): void {
@@ -99,53 +61,45 @@ export function mountTreat(root: HTMLElement): void {
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingEnabled = false
 
-    const bob = Math.sin(t * 2.2) * 1.6
     const cx = VIEW / 2
-    const cy = VIEW / 2 + 6 + bob
-
-    const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34)
+    const glow = ctx.createRadialGradient(cx, VIEW / 2 + 8, 2, cx, VIEW / 2 + 8, 36)
     glow.addColorStop(0, 'rgba(255, 214, 128, 0.28)')
     glow.addColorStop(1, 'rgba(255, 214, 128, 0)')
     ctx.fillStyle = glow
     ctx.beginPath()
-    ctx.ellipse(cx, cy, 34, 24, 0, 0, Math.PI * 2)
+    ctx.ellipse(cx, VIEW / 2 + 8, 36, 26, 0, 0, Math.PI * 2)
     ctx.fill()
 
     ctx.fillStyle = 'rgba(30, 18, 8, 0.18)'
     ctx.beginPath()
-    ctx.ellipse(cx, cy + 15, 22, 5, 0, 0, Math.PI * 2)
+    ctx.ellipse(cx, VIEW / 2 + 26, 24, 5, 0, 0, Math.PI * 2)
     ctx.fill()
 
-    const plate = ctx.createLinearGradient(cx, cy - 10, cx, cy + 12)
-    plate.addColorStop(0, '#f3e7d3')
-    plate.addColorStop(1, '#cdb79a')
-    ctx.fillStyle = plate
-    ctx.beginPath()
-    ctx.ellipse(cx, cy + 4, 26, 11, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = 'rgba(120, 92, 62, 0.55)'
-    ctx.lineWidth = 1
-    ctx.stroke()
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)'
-    ctx.beginPath()
-    ctx.ellipse(cx - 4, cy + 2, 19, 6, 0, 0, Math.PI * 2)
-    ctx.fill()
-
-    ctx.save()
-    ctx.translate(cx, cy)
-    for (const food of foods) drawFood(food)
-    ctx.restore()
+    if (ready) {
+      const bowl = getPropSprite('bowl')
+      if (bowl) {
+        drawSprite(bowl, 74, 46, cx, 70)
+      }
+      FOODS.forEach((name, index) => {
+        const sprite = getPropSprite(name)
+        if (!sprite) return
+        const bob = Math.sin(t * 2.2 + index * 1.7) * 1.3
+        const x = cx - 11 + index * 11
+        const y = 58 + (index % 2) * 3 + bob
+        drawSprite(sprite, 18, 24, x, y)
+      })
+    } else {
+      drawFallback()
+    }
 
     for (let i = 0; i < 3; i += 1) {
       const phase = (t * 0.7 + i * 0.33) % 1
       const x = cx + Math.sin(t * 1.6 + i * 2.1) * 22
-      const y = cy - 12 - phase * 20
+      const y = 54 - phase * 20
       ctx.fillStyle = `rgba(255, 226, 150, ${0.5 * (1 - phase)})`
-      ctx.beginPath()
-      ctx.arc(x, y, 1.4, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.fillRect(Math.round(x), Math.round(y), 2, 2)
     }
   }
 

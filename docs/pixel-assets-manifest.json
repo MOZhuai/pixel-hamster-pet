@@ -1,0 +1,199 @@
+{
+  "style": "16-bit pixel art",
+  "assets": [
+    {
+      "type": "character",
+      "name": "front",
+      "seed": 200,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view, sitting upright, facing the viewer, neutral expression, full body",
+      "file": "character/front.png"
+    },
+    {
+      "type": "character",
+      "name": "side",
+      "seed": 201,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, standing on all fours, full body profile, neutral expression",
+      "file": "character/side.png"
+    },
+    {
+      "type": "character",
+      "name": "back",
+      "seed": 202,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, back view, sitting, seen from behind, tail and ears visible, full body",
+      "file": "character/back.png"
+    },
+    {
+      "type": "character",
+      "name": "face",
+      "seed": 203,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view close-up of the face, eyes open, cute expression, head and shoulders",
+      "file": "character/face.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 1,
+      "seed": 210,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view, sitting, eyes open, body normal",
+      "file": "animations/idle_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 2,
+      "seed": 210,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view, sitting, eyes half closed, blinking",
+      "file": "animations/idle_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 3,
+      "seed": 210,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view, sitting, eyes closed, body slightly lower, breathing out",
+      "file": "animations/idle_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 4,
+      "seed": 210,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, front view, sitting, eyes open, body slightly higher, breathing in",
+      "file": "animations/idle_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 1,
+      "seed": 211,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, walking on all fours, left front paw stepping forward",
+      "file": "animations/walk_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 2,
+      "seed": 211,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, walking, legs passing under the body, body slightly raised",
+      "file": "animations/walk_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 3,
+      "seed": 211,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, walking, right front paw stepping forward",
+      "file": "animations/walk_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 4,
+      "seed": 211,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, walking, legs passing under the body, body slightly raised",
+      "file": "animations/walk_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 1,
+      "seed": 212,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, running fast on all fours, legs stretched forward",
+      "file": "animations/run_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 2,
+      "seed": 212,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, running fast, legs tucked under the body",
+      "file": "animations/run_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 3,
+      "seed": 212,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, running fast, legs stretched backward",
+      "file": "animations/run_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 4,
+      "seed": 212,
+      "prompt": "pixel art game sprite, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, cute golden Syrian hamster, fluffy golden fur, cream belly, round ears, big glossy black eyes, tiny paws, centered, plain solid pastel cream background, no text, no watermark, high quality pixel art, side view facing right, running fast, legs tucked under the body",
+      "file": "animations/run_04.png"
+    },
+    {
+      "type": "prop",
+      "name": "wheel",
+      "seed": 300,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, wooden hamster exercise wheel, empty, side view, game prop",
+      "file": "props/wheel.png"
+    },
+    {
+      "type": "prop",
+      "name": "bowl",
+      "seed": 301,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, small ceramic pet food bowl, side view, game prop",
+      "file": "props/bowl.png"
+    },
+    {
+      "type": "prop",
+      "name": "seed",
+      "seed": 302,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, sunflower seed, game item icon",
+      "file": "props/seed.png"
+    },
+    {
+      "type": "prop",
+      "name": "carrot",
+      "seed": 303,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, carrot slice, game item icon",
+      "file": "props/carrot.png"
+    },
+    {
+      "type": "prop",
+      "name": "peanut",
+      "seed": 304,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, peanut, game item icon",
+      "file": "props/peanut.png"
+    },
+    {
+      "type": "prop",
+      "name": "chew_block",
+      "seed": 305,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, wooden chew block toy for hamsters, game prop",
+      "file": "props/chew_block.png"
+    },
+    {
+      "type": "prop",
+      "name": "tunnel",
+      "seed": 306,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, cardboard tunnel for hamsters, side view, game prop",
+      "file": "props/tunnel.png"
+    },
+    {
+      "type": "prop",
+      "name": "ball",
+      "seed": 307,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, small wooden ball toy, game prop",
+      "file": "props/ball.png"
+    },
+    {
+      "type": "prop",
+      "name": "nest",
+      "seed": 308,
+      "prompt": "pixel art game prop, 16-bit, chunky pixels, limited warm color palette, flat colors, crisp dark outline, centered, isolated on a plain solid pastel cream background, no text, no watermark, high quality pixel art, cozy hamster nest with soft bedding, side view, game prop",
+      "file": "props/nest.png"
+    },
+    {
+      "type": "scene",
+      "name": "desk",
+      "seed": 400,
+      "prompt": "pixel art background, 16-bit, chunky pixels, cozy desktop room, wooden desk, warm window light, small potted plant, soft warm color palette, no characters, no text, no watermark, high quality pixel art",
+      "file": "scenes/desk.png"
+    }
+  ]
+}

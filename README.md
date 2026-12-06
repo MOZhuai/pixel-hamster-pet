@@ -1,19 +1,18 @@
 # Pixel Hamster Pet
 
-一只住在 Windows 桌面上、手绘质感更生动的金丝熊仓鼠。可以自定义毛色、花纹、体型、性别、性格、名字和年龄，看它理毛、嗅探、伸懒腰，拿出跑轮让它跑一会儿，或在桌面撒点零食等它自己跑过去吃。
+一只住在 Windows 桌面上的像素风金丝熊仓鼠。可以自定义毛色、花纹、体型、性别、性格、名字和年龄，看它理毛、嗅探、伸懒腰，拿出跑轮让它跑一会儿，或在桌面撒点零食等它自己跑过去吃。
 
 <p align="center">
   <img src="docs/media/idle.gif" width="180" alt="idle" />
   <img src="docs/media/walk.gif" width="180" alt="walk" />
   <img src="docs/media/run.gif" width="180" alt="run" />
-  <img src="docs/media/eat.gif" width="180" alt="eat" />
 </p>
-<p align="center"><sub>待机 · 溜达 · 跑轮 · 吃东西</sub></p>
+<p align="center"><sub>待机 · 溜达 · 跑轮</sub></p>
 
 ## 功能
 
 - 透明无边框置顶窗口，桌宠可拖拽、到处溜达、缩放显示
-- 手绘质感的程序化绘制，无需外部美术资源：柔和的毛色渐变、绒毛纹理、胡须、湿润的眼睛与耳朵内侧
+- 像素风 sprite 动画：16-bit 像素素材 + 运行时调色/花纹叠加 + 跑轮/零食/场景道具
 - 正面、侧面、背面多视角，走路会转向、迈步，跑轮时切换成侧面奔跑形态
 - 丰富的动作：呼吸、眨眼、走路、奔跑、理毛、嗅探、伸懒腰、打哈欠、刨坑、吃东西、藏食、被拎起、睡觉、开心等
 - 创建/编辑宠物：
@@ -34,11 +33,13 @@
 - Windows 安装包（NSIS，支持卸载）+ 免安装便携版（zip）
 - 完全本地运行，不联网、不上传任何数据
 
+> 当前为第一版像素素材：待机/走路/跑轮使用专属序列帧；吃、理毛、睡觉等动作暂时用最接近的帧配合程序化动作，后续会补齐专属动画帧。
+
 ## 技术栈
 
 - Electron + TypeScript
 - electron-vite + Vite
-- Canvas 2D 程序化绘制（平滑渐变与多层笔触，非像素画）
+- Canvas 2D 像素 sprite 动画（AI 生成素材 + 调色板/花纹叠加）
 - electron-builder（NSIS / zip）+ electron-updater（GitHub Releases 自动更新）
 - Vitest 单元测试
 
@@ -53,11 +54,19 @@
 │  ├─ main/                # 主进程：窗口、托盘、IPC、持久化
 │  ├─ preload/             # 预加载脚本，暴露安全 API
 │  ├─ renderer/            # 渲染进程：桌宠、设置、跑轮与零食场景
+│  │  └─ src/assets/pixel/ # 像素角色、动画帧、道具、场景素材
 │  └─ shared/              # 主/渲染进程共享的类型与逻辑
+├─ docs/                   # 资产规划、预览动图、像素资产 manifest
 ├─ tests/                  # Vitest 单元测试
 ├─ electron-builder.yml    # 打包配置
 └─ package.json
 ```
+
+## 像素素材
+
+- 完整资产规划见 [docs/ASSET_PLAN.md](docs/ASSET_PLAN.md)
+- 当前批次资产清单与生成参数见 [docs/pixel-assets-manifest.json](docs/pixel-assets-manifest.json)
+- 角色/动画/道具源文件位于 `src/renderer/src/assets/pixel/`
 
 ## 开发
 

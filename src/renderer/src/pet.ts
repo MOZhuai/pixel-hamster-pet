@@ -550,6 +550,14 @@ export function mountPet(root: HTMLElement): void {
     startSeeking(info)
   })
 
+  window.hamster.onUpdateChanged((state) => {
+    if (state.status === 'available') {
+      showSpeech(`发现新版本 v${state.version ?? ''}，正在后台下载～`, 6000)
+    } else if (state.status === 'downloaded') {
+      showSpeech('更新下载好啦，右键菜单可以重启安装～', 9000)
+    }
+  })
+
   void (async () => {
     const save = await window.hamster.getSave()
     if (save?.config) {

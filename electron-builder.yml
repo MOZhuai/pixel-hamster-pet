@@ -4,9 +4,14 @@ copyright: Copyright © 2026 MOZhuai
 directories:
   buildResources: build
   output: dist
+publish:
+  provider: github
+  owner: MOZhuai
+  repo: pixel-hamster-pet
 files:
   - out/**
   - package.json
+  - node_modules/**/*
 extraResources:
   - from: resources
     to: .

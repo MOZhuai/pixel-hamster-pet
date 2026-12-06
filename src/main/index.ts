@@ -1,4 +1,15 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeImage,
+  Notification,
+  screen,
+  Tray
+} from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { join } from 'node:path'
 import { promises as fs } from 'node:fs'
 import {
@@ -19,7 +30,7 @@ import { applyAction, applyDecay } from '../shared/stats'
 import { createDefaultStats } from '../shared/defaults'
 import { getAgeDays, getAgeInfo } from '../shared/age'
 import { clamp } from '../shared/color'
-import type { ActionType, PetConfig, PetStats, SaveData, TreatInfo } from '../shared/types'
+import type { ActionType, PetConfig, PetStats, SaveData, TreatInfo, UpdateState } from '../shared/types'
 import { PetStore } from './store'
 
 let petWindow: BrowserWindow | null = null
@@ -31,6 +42,13 @@ let tray: Tray | null = null
 let store: PetStore
 let config: PetConfig | null = null
 let stats: PetStats | null = null
+let updateState: UpdateState = {
+  status: 'idle',
+  currentVersion: app.getVersion(),
+  supported: false
+}
+let manualUpdateCheck = false
+let updateTimer: NodeJS.Timeout | null = null
 
 const preloadPath = join(__dirname, '../preload/index.js')
 const rendererDir = join(__dirname, '../renderer')
@@ -339,6 +357,126 @@ async function updatePreferences(patch: Partial<PetConfig['preferences']>): Prom
   broadcast(IPC.eventConfig, config)
 }
 
+function setUpdateState(patch: Partial<UpdateState>): void {
+  const previousStatus = updateState.status
+  updateState = {
+    ...updateState,
+    ...patch,
+    currentVersion: app.getVersion(),
+    supported: app.isPackaged
+  }
+  broadcast(IPC.eventUpdate, updateState)
+  if (updateState.status !== previousStatus) {
+    buildTray()
+  }
+}
+
+function notifyUser(title: string, body: string): void {
+  if (Notification.isSupported()) {
+    new Notification({ title, body }).show()
+    return
+  }
+  tray?.displayBalloon({ title, content: body, iconType: 'info' })
+}
+
+function promptInstallUpdate(): void {
+  void dialog
+    .showMessageBox({
+      type: 'info',
+      title: '更新已准备好',
+      message: updateState.version ? `新版本 v${updateState.version} 已下载完成` : '新版本已下载完成',
+      detail: '重启应用即可完成更新，宠物数据会保留。',
+      buttons: ['立即重启', '稍后'],
+      defaultId: 0,
+      cancelId: 1
+    })
+    .then((result) => {
+      if (result.response === 0) {
+        autoUpdater.quitAndInstall()
+      }
+    })
+}
+
+async function checkForUpdates(manual = false): Promise<UpdateState> {
+  if (!app.isPackaged) {
+    if (manual) {
+      await dialog.showMessageBox({
+        type: 'info',
+        title: '检查更新',
+        message: '开发模式下不支持自动更新',
+        detail: '请安装打包后的版本再检查更新。',
+        buttons: ['知道了']
+      })
+    }
+    return updateState
+  }
+  if (updateState.status === 'downloaded') {
+    if (manual) promptInstallUpdate()
+    return updateState
+  }
+  if (updateState.status === 'checking' || updateState.status === 'downloading') {
+    if (manual) notifyUser('检查更新', '正在检查或下载更新，请稍候。')
+    return updateState
+  }
+  manualUpdateCheck = manual
+  setUpdateState({ status: 'checking', error: undefined })
+  try {
+    await autoUpdater.checkForUpdates()
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '检查更新失败'
+    setUpdateState({ status: 'error', error: message })
+    if (manual) notifyUser('检查更新失败', message)
+    manualUpdateCheck = false
+  }
+  return updateState
+}
+
+function setupAutoUpdate(): void {
+  updateState = {
+    status: 'idle',
+    currentVersion: app.getVersion(),
+    supported: app.isPackaged
+  }
+  if (!app.isPackaged) return
+
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+
+  autoUpdater.on('checking-for-update', () => {
+    setUpdateState({ status: 'checking', error: undefined })
+  })
+  autoUpdater.on('update-available', (info) => {
+    setUpdateState({ status: 'available', version: info.version, percent: 0 })
+    notifyUser('发现新版本', `v${info.version} 正在后台下载，下载完成后会提示你安装。`)
+  })
+  autoUpdater.on('update-not-available', (info) => {
+    setUpdateState({ status: 'not-available', version: info.version })
+    if (manualUpdateCheck) {
+      notifyUser('已是最新版本', `当前版本 v${app.getVersion()} 已经是最新版本。`)
+    }
+    manualUpdateCheck = false
+  })
+  autoUpdater.on('download-progress', (progress) => {
+    setUpdateState({ status: 'downloading', percent: Math.round(progress.percent) })
+  })
+  autoUpdater.on('update-downloaded', (info) => {
+    setUpdateState({ status: 'downloaded', version: info.version, percent: 100 })
+    notifyUser('更新已下载', `新版本 v${info.version} 已准备就绪，重启即可完成更新。`)
+    promptInstallUpdate()
+    manualUpdateCheck = false
+  })
+  autoUpdater.on('error', (error) => {
+    setUpdateState({ status: 'error', error: error.message })
+    if (manualUpdateCheck) {
+      notifyUser('更新失败', error.message)
+    }
+    manualUpdateCheck = false
+  })
+
+  setTimeout(() => void checkForUpdates(false), 10000)
+  updateTimer = setInterval(() => void checkForUpdates(false), 6 * 60 * 60 * 1000)
+}
+
 function buildTray(): void {
   if (!tray) return
   const prefs = config?.preferences
@@ -352,6 +490,14 @@ function buildTray(): void {
     { label: '在桌面放点吃的', enabled: !!config, click: () => placeTreat() },
     { label: '逗它玩', enabled: !!config, click: () => void handleAction('play') },
     { label: '设置…', click: createSettingsWindow },
+    {
+      label: app.isPackaged ? '检查更新…' : '检查更新（安装版可用）',
+      enabled: app.isPackaged,
+      click: () => void checkForUpdates(true)
+    },
+    ...(updateState.status === 'downloaded'
+      ? [{ label: '重启并安装更新', click: promptInstallUpdate }]
+      : []),
     { type: 'separator' },
     {
       label: '始终置顶',
@@ -411,6 +557,14 @@ function showPetContextMenu(window: BrowserWindow): void {
     { label: '睡觉', enabled: !!config, click: () => void handleAction('sleep') },
     { type: 'separator' },
     { label: '设置…', click: createSettingsWindow },
+    {
+      label: app.isPackaged ? '检查更新…' : '检查更新（安装版可用）',
+      enabled: app.isPackaged,
+      click: () => void checkForUpdates(true)
+    },
+    ...(updateState.status === 'downloaded'
+      ? [{ label: '重启并安装更新', click: promptInstallUpdate }]
+      : []),
     { type: 'separator' },
     {
       label: '始终置顶',
@@ -463,6 +617,16 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.treatConsume, (_event, id: string) => {
     if (typeof id === 'string') consumeTreat(id)
+  })
+
+  ipcMain.handle(IPC.updateState, () => updateState)
+
+  ipcMain.handle(IPC.updateCheck, () => checkForUpdates(true))
+
+  ipcMain.handle(IPC.updateInstall, () => {
+    if (app.isPackaged && updateState.status === 'downloaded') {
+      autoUpdater.quitAndInstall()
+    }
   })
 
   ipcMain.handle(IPC.configSave, async (_event, input: unknown) => {
@@ -625,6 +789,10 @@ app.on('before-quit', () => {
     clearTimeout(treatTimer)
     treatTimer = null
   }
+  if (updateTimer) {
+    clearInterval(updateTimer)
+    updateTimer = null
+  }
   tray?.destroy()
   tray = null
 })
@@ -641,6 +809,7 @@ app
     }
     registerIpc()
     ensureTray()
+    setupAutoUpdate()
     if (config) {
       createPetWindow()
     } else {

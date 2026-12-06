@@ -11,7 +11,7 @@ import {
 import { getAgeInfo, withBaseAgeDays, withFrozenAge } from '../../shared/age'
 import { clamp } from '../../shared/color'
 import { moodLabel } from '../../shared/stats'
-import type { AgeInfo, Facing, PetConfig, PetStats, PoseState, ViewAngle } from '../../shared/types'
+import type { AgeInfo, Facing, PetConfig, PetStats, PoseState, UpdateState, ViewAngle } from '../../shared/types'
 import { drawHamster } from './hamster'
 
 const SIDE_POSES: PoseState[] = ['walk', 'run', 'sniff', 'stretch', 'dig', 'sleep']
@@ -184,6 +184,18 @@ export function mountSettings(root: HTMLElement): void {
 
           <div class="section pixel-panel">
             <div class="section-head">
+              <div class="section-title">版本与更新</div>
+              <div class="section-hint" id="update-current">当前版本 --</div>
+            </div>
+            <div class="data-row">
+              <button class="pixel-btn" id="btn-update">检查更新</button>
+              <button class="pixel-btn primary" id="btn-install-update" hidden>重启并安装</button>
+            </div>
+            <div class="hint-text" id="update-status">安装版支持自动检查更新；便携版请手动下载新版本。</div>
+          </div>
+
+          <div class="section pixel-panel">
+            <div class="section-head">
               <div class="section-title">互动与数据</div>
               <div class="section-hint">右键桌宠可以随时投喂和互动</div>
             </div>
@@ -236,6 +248,10 @@ export function mountSettings(root: HTMLElement): void {
   const roundnessValue = el<HTMLSpanElement>('#val-roundness')
   const heightValue = el<HTMLSpanElement>('#val-height')
   const scaleValue = el<HTMLSpanElement>('#val-scale')
+  const updateCurrentEl = el<HTMLDivElement>('#update-current')
+  const updateStatusEl = el<HTMLDivElement>('#update-status')
+  const updateButton = el<HTMLButtonElement>('#btn-update')
+  const installUpdateButton = el<HTMLButtonElement>('#btn-install-update')
 
   let original: PetConfig | null = null
   let draft: PetConfig = createDefaultConfig()
@@ -303,6 +319,39 @@ export function mountSettings(root: HTMLElement): void {
     root.querySelectorAll<HTMLButtonElement>('#action-row button').forEach((button) => {
       button.disabled = isNew || !stats
     })
+  }
+
+  function renderUpdate(state: UpdateState): void {
+    updateCurrentEl.textContent = `当前版本 v${state.currentVersion}`
+    installUpdateButton.hidden = state.status !== 'downloaded'
+    updateButton.disabled =
+      !state.supported || state.status === 'checking' || state.status === 'downloading'
+    let text: string
+    switch (state.status) {
+      case 'checking':
+        text = '正在检查更新…'
+        break
+      case 'available':
+        text = `发现新版本 v${state.version ?? ''}，正在后台下载…`
+        break
+      case 'downloading':
+        text = `正在下载更新 ${state.percent ?? 0}%`
+        break
+      case 'downloaded':
+        text = `新版本 v${state.version ?? ''} 已下载完成，重启应用即可安装`
+        break
+      case 'not-available':
+        text = '已是最新版本'
+        break
+      case 'error':
+        text = `检查更新失败：${state.error ?? '未知错误'}`
+        break
+      default:
+        text = state.supported ? '点击检查更新' : '开发模式下不支持自动更新，安装版可用'
+    }
+    updateStatusEl.textContent = text
+    const kind = state.status === 'error' ? 'error-text' : state.status === 'not-available' ? 'ok-text' : ''
+    updateStatusEl.className = `hint-text ${kind}`.trim()
   }
 
   function syncForm(): void {
@@ -507,6 +556,15 @@ export function mountSettings(root: HTMLElement): void {
     })
   })
 
+  updateButton.addEventListener('click', async () => {
+    const state = await window.hamster.checkForUpdates()
+    renderUpdate(state)
+  })
+
+  installUpdateButton.addEventListener('click', () => {
+    void window.hamster.installUpdate()
+  })
+
   el<HTMLButtonElement>('#btn-export').addEventListener('click', async () => {
     const result = await window.hamster.exportConfig()
     if (result.ok) {
@@ -575,6 +633,8 @@ export function mountSettings(root: HTMLElement): void {
     updateStatsView()
   })
 
+  window.hamster.onUpdateChanged(renderUpdate)
+
   window.requestAnimationFrame(function frame(now) {
     window.requestAnimationFrame(frame)
     drawHamster(ctx, draft.appearance, previewPose, now, {
@@ -598,6 +658,7 @@ export function mountSettings(root: HTMLElement): void {
       stats = await window.hamster.getStats()
     }
     updateStatsView()
+    renderUpdate(await window.hamster.getUpdateState())
     window.setInterval(() => {
       if (!draft.age.frozen) {
         refreshAge()

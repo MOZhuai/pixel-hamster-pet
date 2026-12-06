@@ -11,7 +11,8 @@ import type {
   PetConfig,
   PetStats,
   SaveData,
-  TreatInfo
+  TreatInfo,
+  UpdateState
 } from '../shared/types'
 
 function onChannel<T>(channel: string, callback: (payload: T) => void): () => void {
@@ -48,10 +49,14 @@ const api: HamsterApi = {
   placeTreat: () => ipcRenderer.invoke(IPC.treatPlace) as Promise<TreatInfo | null>,
   consumeTreat: (id: string) => ipcRenderer.invoke(IPC.treatConsume, id) as Promise<void>,
   getPetBounds: () => ipcRenderer.invoke(IPC.petBounds) as Promise<PetBounds | null>,
+  getUpdateState: () => ipcRenderer.invoke(IPC.updateState) as Promise<UpdateState>,
+  checkForUpdates: () => ipcRenderer.invoke(IPC.updateCheck) as Promise<UpdateState>,
+  installUpdate: () => ipcRenderer.invoke(IPC.updateInstall) as Promise<void>,
   onAction: (callback) => onChannel(IPC.eventAction, callback),
   onConfigChanged: (callback) => onChannel(IPC.eventConfig, callback),
   onStatsChanged: (callback) => onChannel(IPC.eventStats, callback),
-  onTreatChanged: (callback) => onChannel(IPC.eventTreat, callback)
+  onTreatChanged: (callback) => onChannel(IPC.eventTreat, callback),
+  onUpdateChanged: (callback) => onChannel(IPC.eventUpdate, callback)
 }
 
 contextBridge.exposeInMainWorld('hamster', api)

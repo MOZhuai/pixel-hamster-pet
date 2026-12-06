@@ -158,6 +158,24 @@ export interface PetBounds {
   height: number
 }
 
+export type UpdateStatus =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'downloading'
+  | 'downloaded'
+  | 'not-available'
+  | 'error'
+
+export interface UpdateState {
+  status: UpdateStatus
+  currentVersion: string
+  version?: string
+  percent?: number
+  error?: string
+  supported: boolean
+}
+
 export interface HamsterApi {
   getSave: () => Promise<SaveData | null>
   getConfig: () => Promise<PetConfig | null>
@@ -184,8 +202,12 @@ export interface HamsterApi {
   placeTreat: () => Promise<TreatInfo | null>
   consumeTreat: (id: string) => Promise<void>
   getPetBounds: () => Promise<PetBounds | null>
+  getUpdateState: () => Promise<UpdateState>
+  checkForUpdates: () => Promise<UpdateState>
+  installUpdate: () => Promise<void>
   onAction: (callback: (payload: { type: ActionType; stats: PetStats }) => void) => () => void
   onConfigChanged: (callback: (config: PetConfig) => void) => () => void
   onStatsChanged: (callback: (stats: PetStats) => void) => () => void
   onTreatChanged: (callback: (info: TreatInfo | null) => void) => () => void
+  onUpdateChanged: (callback: (state: UpdateState) => void) => () => void
 }

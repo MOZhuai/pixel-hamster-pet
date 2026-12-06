@@ -31,7 +31,7 @@
 - Electron + TypeScript
 - electron-vite + Vite
 - Canvas 2D 程序化绘制（平滑渐变与多层笔触，非像素画）
-- electron-builder（NSIS / zip）
+- electron-builder（NSIS / zip）+ electron-updater（GitHub Releases 自动更新）
 - Vitest 单元测试
 
 ## 目录结构
@@ -72,7 +72,12 @@ npm run typecheck   # TypeScript 类型检查
 - `PixelHamsterPet-Portable-<version>-x64.zip`：解压到任意目录，直接运行 `Pixel Hamster Pet.exe`，无需安装
 - 卸载：Windows「设置 → 应用 → 已安装的应用」中找到「Pixel Hamster Pet」卸载，或运行安装目录下的 `Uninstall Pixel Hamster Pet.exe`
 
-> 仓库为私有仓库，下载 Release 资源需要登录有权限的 GitHub 账号。
+## 自动更新
+
+- **安装版**会通过 GitHub Releases 自动检查更新：启动后自动检查一次，之后每 6 小时检查一次；发现新版本会在后台下载，下载完成后提示重启安装。也可以从托盘/右键菜单「检查更新」手动触发。
+- **便携版（zip）**不支持自动更新，请手动下载新版本替换。
+- 更新只替换程序文件，`%APPDATA%/Pixel Hamster Pet` 下的宠物数据会保留。
+- 首个带自动更新功能的版本是 `v1.1.0`；之前安装的 `v1.0.0` 需要手动安装一次 `v1.1.0`，之后才能接收自动更新。
 
 ## 构建安装包
 
@@ -96,7 +101,7 @@ npm run dist
 
 ## 隐私
 
-本程序不发起任何网络请求，不需要账号，不收集任何数据。所有宠物配置与状态仅保存在本机。
+本程序不需要账号，不收集、不上传任何用户数据。宠物配置与状态仅保存在本机。安装版会自动向 GitHub Releases 发起更新检查（可在托盘/右键菜单手动检查，不包含任何用户信息）；便携版不发起更新请求。
 
 ## License
 

@@ -31,6 +31,9 @@ export const IPC = {
   menu: 'pet:menu',
   treatPlace: 'treat:place',
   treatConsume: 'treat:consume',
+  updateState: 'update:state',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
   setAlwaysOnTop: 'pref:always-on-top',
   setClickThrough: 'pref:click-through',
   setAutoLaunch: 'pref:auto-launch',
@@ -40,7 +43,8 @@ export const IPC = {
   eventAction: 'event:action',
   eventConfig: 'event:config',
   eventStats: 'event:stats',
-  eventTreat: 'event:treat'
+  eventTreat: 'event:treat',
+  eventUpdate: 'event:update'
 } as const
 
 export const WINDOW = {

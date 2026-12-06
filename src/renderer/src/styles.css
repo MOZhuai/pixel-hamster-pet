@@ -641,6 +641,14 @@ input[type='range']::-webkit-slider-thumb {
   margin-top: 8px;
 }
 
+.hint-text.ok-text {
+  color: var(--green);
+}
+
+.hint-text.error-text {
+  color: #ff9a9a;
+}
+
 .footer-bar {
   display: flex;
   align-items: center;

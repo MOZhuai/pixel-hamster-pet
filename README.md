@@ -7,7 +7,12 @@
   <img src="docs/media/walk.gif" width="180" alt="walk" />
   <img src="docs/media/run.gif" width="180" alt="run" />
 </p>
-<p align="center"><sub>待机 · 溜达 · 跑轮</sub></p>
+<p align="center">
+  <img src="docs/media/eat.gif" width="180" alt="eat" />
+  <img src="docs/media/groom.gif" width="180" alt="groom" />
+  <img src="docs/media/sleep.gif" width="180" alt="sleep" />
+</p>
+<p align="center"><sub>待机 · 溜达 · 跑轮 / 吃东西 · 理毛 · 睡觉</sub></p>
 
 ## 功能
 
@@ -33,7 +38,7 @@
 - Windows 安装包（NSIS，支持卸载）+ 免安装便携版（zip）
 - 完全本地运行，不联网、不上传任何数据
 
-> 当前为第一版像素素材：待机/走路/跑轮使用专属序列帧；吃、理毛、睡觉等动作暂时用最接近的帧配合程序化动作，后续会补齐专属动画帧。
+> 像素动画已覆盖待机、走路、跑轮、吃东西、理毛、嗅探、刨坑、伸懒腰、睡觉、被拎起、开心、玩耍、难过；后续继续补状态过渡帧和更多场景/道具。
 
 ## 技术栈
 

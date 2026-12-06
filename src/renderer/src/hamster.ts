@@ -66,10 +66,11 @@ export async function initPixelAssets(): Promise<void> {
   ])
   character = { front, side, back, face }
 
+  const frontClips = new Set<PixelClipId>(['idle', 'eat', 'groom', 'drag', 'happy', 'play', 'sad'])
   const clipEntries = await Promise.all(
     (Object.keys(PIXEL_ASSET_URLS.clips) as PixelClipId[]).map(async (clipId) => {
       const urls = PIXEL_ASSET_URLS.clips[clipId]
-      const view: ViewAngle = clipId === 'idle' ? 'front' : 'side'
+      const view: ViewAngle = frontClips.has(clipId) ? 'front' : 'side'
       const frames = await Promise.all(
         urls.map((url, index) => loadSprite(`clip/${clipId}/${index}`, url, view))
       )
@@ -417,8 +418,17 @@ function drawProp(
 }
 
 function viewForPose(pose: PoseState): ViewAngle {
-  if (pose === 'walk' || pose === 'run' || pose === 'sniff' || pose === 'dig') return 'side'
-  if (pose === 'sleep') return 'front'
+  if (
+    pose === 'walk' ||
+    pose === 'run' ||
+    pose === 'sniff' ||
+    pose === 'dig' ||
+    pose === 'sleep' ||
+    pose === 'stretch' ||
+    pose === 'yawn'
+  ) {
+    return 'side'
+  }
   return 'front'
 }
 
@@ -504,79 +514,49 @@ export function drawHamster(
     }
     case 'eat':
     case 'chew': {
-      const bob = Math.sin(t * 9) * 1.6
-      drawnRect = drawClip('idle', 150, baseW, baseH, GROUND, false, { dy: bob })
-      const seed = props?.['seed']
-      if (seed) {
-        drawProp(ctx, seed, 30, 30, 120, GROUND - 52 + bob)
-      }
+      drawnRect = drawClip('eat', 150, baseW, baseH, GROUND, false)
       break
     }
     case 'groom': {
-      const rot = Math.sin(t * 2.2) * 0.05
-      drawnRect = drawClip('idle', 220, baseW, baseH, GROUND, false, { rot, dy: Math.sin(t * 2.4) * 1.2 })
+      drawnRect = drawClip('groom', 180, baseW, baseH, GROUND, false)
       break
     }
     case 'sniff': {
-      const dy = 4 + Math.sin(t * 6) * 1.2
-      drawnRect = drawClip('walk', 180, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip, { dy })
+      drawnRect = drawClip('sniff', 160, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
-    case 'stretch': {
-      const s = 1 + Math.sin(t * 2) * 0.05
-      drawnRect = drawStatic('side', 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, false, {
-        scaleX: s,
-        scaleY: 2 - s,
-        dy: 2
-      })
-      break
-    }
+    case 'stretch':
     case 'yawn': {
-      const s = 1 + Math.sin(t * 2.4) * 0.03
-      const processed = getProcessedSprite(clips['idle'].frames[2], appearance)
-      drawnRect = drawRegion(ctx, processed, clips['idle'].union, baseW, baseH, GROUND, false, {
-        scaleX: s,
-        scaleY: 2 - s,
-        dy: -1
-      })
+      drawnRect = drawClip('stretch', 150, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
     case 'dig': {
-      drawnRect = drawClip('walk', 90, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip, { dy: 6 })
+      drawnRect = drawClip('dig', 100, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip)
       drawShavings(ctx, drawnRect, t)
       break
     }
     case 'sleep': {
-      const processed = getProcessedSprite(clips['idle'].frames[2], appearance)
-      drawnRect = drawRegion(ctx, processed, clips['idle'].union, baseW * 0.96, baseH * 0.96, GROUND + 3, false, {
-        scaleY: 1 + Math.sin(t * 0.9) * 0.015
-      })
+      drawnRect = drawClip('sleep', 600, 150 * stageScale * bodyScaleX, 110 * stageScale * bodyScaleY, GROUND + 4, flip)
       drawZzz(ctx, drawnRect.x + drawnRect.w * 0.8, drawnRect.y + 12, t)
       break
     }
     case 'drag': {
-      drawnRect = drawStatic('front', baseW, baseH, GROUND, false, {
-        rot: Math.sin(t * 4) * 0.05,
-        dy: 2,
-        scaleY: 1.04
-      })
+      drawnRect = drawClip('drag', 120, baseW, baseH, GROUND, false)
       break
     }
     case 'happy': {
-      const hop = -Math.abs(Math.sin(t * 6)) * 10
-      drawnRect = drawClip('idle', 110, baseW, baseH, GROUND, false, { dy: hop })
+      drawnRect = drawClip('happy', 110, baseW, baseH, GROUND, false)
       drawSparkles(ctx, drawnRect, t)
       drawHearts(ctx, drawnRect, t)
       break
     }
     case 'play': {
-      const hop = -Math.abs(Math.sin(t * 4.5)) * 6
-      drawnRect = drawClip('idle', 130, baseW, baseH, GROUND, false, { dy: hop, rot: Math.sin(t * 5) * 0.03 })
+      drawnRect = drawClip('play', 120, baseW, baseH, GROUND, false)
       drawSparkles(ctx, drawnRect, t)
       break
     }
     case 'sad': {
-      drawnRect = drawStatic('front', baseW, baseH, GROUND + 3, false, { scaleY: 0.98 })
+      drawnRect = drawClip('sad', 300, baseW, baseH, GROUND + 3, false)
       break
     }
     case 'idle':

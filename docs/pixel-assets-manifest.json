@@ -194,6 +194,286 @@
       "seed": 400,
       "prompt": "pixel art background, 16-bit, chunky pixels, cozy desktop room, wooden desk, warm window light, small potted plant, soft warm color palette, no characters, no text, no watermark, high quality pixel art",
       "file": "scenes/desk.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 1,
+      "seed": 500,
+      "file": "animations/eat_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 2,
+      "seed": 500,
+      "file": "animations/eat_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 3,
+      "seed": 500,
+      "file": "animations/eat_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 4,
+      "seed": 500,
+      "file": "animations/eat_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 1,
+      "seed": 501,
+      "file": "animations/groom_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 2,
+      "seed": 501,
+      "file": "animations/groom_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 3,
+      "seed": 501,
+      "file": "animations/groom_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 4,
+      "seed": 501,
+      "file": "animations/groom_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 1,
+      "seed": 502,
+      "file": "animations/sleep_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 2,
+      "seed": 502,
+      "file": "animations/sleep_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 3,
+      "seed": 502,
+      "file": "animations/sleep_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 4,
+      "seed": 502,
+      "file": "animations/sleep_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 1,
+      "seed": 503,
+      "file": "animations/sniff_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 2,
+      "seed": 503,
+      "file": "animations/sniff_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 3,
+      "seed": 503,
+      "file": "animations/sniff_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 4,
+      "seed": 503,
+      "file": "animations/sniff_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 1,
+      "seed": 504,
+      "file": "animations/dig_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 2,
+      "seed": 504,
+      "file": "animations/dig_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 3,
+      "seed": 504,
+      "file": "animations/dig_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 4,
+      "seed": 504,
+      "file": "animations/dig_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 1,
+      "seed": 505,
+      "file": "animations/stretch_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 2,
+      "seed": 505,
+      "file": "animations/stretch_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 3,
+      "seed": 505,
+      "file": "animations/stretch_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 4,
+      "seed": 505,
+      "file": "animations/stretch_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 1,
+      "seed": 506,
+      "file": "animations/drag_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 2,
+      "seed": 506,
+      "file": "animations/drag_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 3,
+      "seed": 506,
+      "file": "animations/drag_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 4,
+      "seed": 506,
+      "file": "animations/drag_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 1,
+      "seed": 507,
+      "file": "animations/happy_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 2,
+      "seed": 507,
+      "file": "animations/happy_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 3,
+      "seed": 507,
+      "file": "animations/happy_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 4,
+      "seed": 507,
+      "file": "animations/happy_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 1,
+      "seed": 508,
+      "file": "animations/play_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 2,
+      "seed": 508,
+      "file": "animations/play_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 3,
+      "seed": 508,
+      "file": "animations/play_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 4,
+      "seed": 508,
+      "file": "animations/play_04.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 1,
+      "seed": 509,
+      "file": "animations/sad_01.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 2,
+      "seed": 509,
+      "file": "animations/sad_02.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 3,
+      "seed": 509,
+      "file": "animations/sad_03.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 4,
+      "seed": 509,
+      "file": "animations/sad_04.png"
     }
   ]
 }

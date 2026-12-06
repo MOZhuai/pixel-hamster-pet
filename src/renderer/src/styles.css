@@ -694,10 +694,6 @@ input[type='range']::-webkit-slider-thumb {
   color: #ffe3a8;
 }
 
-.pattern-grid button {
-  min-width: 56px;
-}
-
 .treat-stage {
   position: absolute;
   inset: 0;

@@ -39,7 +39,7 @@ let character: Record<'front' | 'side' | 'back' | 'face', SpriteAsset> | null = 
 let clips: Record<PixelClipId, ClipAsset> | null = null
 let props: Record<string, SpriteAsset> | null = null
 
-const spriteDataCache = new Map<string, { classification: Uint8Array; mask: HTMLCanvasElement }>()
+const spriteDataCache = new Map<string, { classification: Uint8Array }>()
 const processedCache = new Map<string, HTMLCanvasElement>()
 let appearanceCacheKey = ''
 
@@ -185,10 +185,10 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 }
 
 function appearanceKey(appearance: Appearance): string {
-  return `${appearance.furColor}|${appearance.accentColor}|${appearance.pattern}|${appearance.patternColor}`
+  return `${appearance.furColor}|${appearance.accentColor}`
 }
 
-function getSpriteData(sprite: SpriteAsset): { classification: Uint8Array; mask: HTMLCanvasElement } {
+function getSpriteData(sprite: SpriteAsset): { classification: Uint8Array } {
   const cached = spriteDataCache.get(sprite.key)
   if (cached) return cached
   const width = sprite.image.naturalWidth
@@ -203,14 +203,6 @@ function getSpriteData(sprite: SpriteAsset): { classification: Uint8Array; mask:
   const pixels = source.data
   const classification = new Uint8Array(width * height)
 
-  const mask = document.createElement('canvas')
-  mask.width = width
-  mask.height = height
-  const maskCtx = mask.getContext('2d')
-  if (!maskCtx) throw new Error('2d context unavailable')
-  const maskImage = maskCtx.createImageData(width, height)
-  const maskPixels = maskImage.data
-
   for (let i = 0; i < classification.length; i += 1) {
     const offset = i * 4
     if (pixels[offset + 3] === 0) continue
@@ -219,16 +211,11 @@ function getSpriteData(sprite: SpriteAsset): { classification: Uint8Array; mask:
     const isAccent = s > 0.18 && l > 0.28 && (h >= 295 || h <= 16)
     if (isFur) {
       classification[i] = 1
-      maskPixels[offset] = 255
-      maskPixels[offset + 1] = 255
-      maskPixels[offset + 2] = 255
-      maskPixels[offset + 3] = 255
     } else if (isAccent) {
       classification[i] = 2
     }
   }
-  maskCtx.putImageData(maskImage, 0, 0)
-  const result = { classification, mask }
+  const result = { classification }
   spriteDataCache.set(sprite.key, result)
   return result
 }
@@ -237,7 +224,7 @@ function getProcessedSprite(sprite: SpriteAsset, appearance: Appearance): HTMLCa
   const key = `${appearanceCacheKey}|${sprite.key}`
   const cached = processedCache.get(key)
   if (cached) return cached
-  const { classification, mask } = getSpriteData(sprite)
+  const { classification } = getSpriteData(sprite)
   const width = sprite.image.naturalWidth
   const height = sprite.image.naturalHeight
   const canvas = document.createElement('canvas')
@@ -266,71 +253,8 @@ function getProcessedSprite(sprite: SpriteAsset, appearance: Appearance): HTMLCa
   }
   ctx.putImageData(image, 0, 0)
 
-  if (appearance.pattern !== 'none') {
-    const pattern = document.createElement('canvas')
-    pattern.width = width
-    pattern.height = height
-    const pctx = pattern.getContext('2d')
-    if (pctx) {
-      drawPattern(pctx, sprite, appearance)
-      pctx.globalCompositeOperation = 'destination-in'
-      pctx.drawImage(mask, 0, 0)
-      ctx.globalAlpha = 0.88
-      ctx.drawImage(pattern, 0, 0)
-      ctx.globalAlpha = 1
-    }
-  }
   processedCache.set(key, canvas)
   return canvas
-}
-
-function drawPattern(ctx: CanvasRenderingContext2D, sprite: SpriteAsset, appearance: Appearance): void {
-  const b = sprite.bbox
-  ctx.fillStyle = appearance.patternColor
-  const side = sprite.view === 'side'
-
-  if (appearance.pattern === 'banded') {
-    if (side) {
-      ctx.fillRect(b.x + b.w * 0.22, b.y + b.h * 0.16, b.w * 0.1, b.h * 0.62)
-      ctx.fillRect(b.x + b.w * 0.52, b.y + b.h * 0.16, b.w * 0.1, b.h * 0.62)
-      ctx.fillRect(b.x + b.w * 0.68, b.y + b.h * 0.1, b.w * 0.08, b.h * 0.22)
-    } else {
-      ctx.fillRect(b.x + b.w * 0.46, b.y, b.w * 0.08, b.h * 0.42)
-      ctx.fillRect(b.x, b.y + b.h * 0.45, b.w, b.h * 0.08)
-      ctx.fillRect(b.x, b.y + b.h * 0.62, b.w, b.h * 0.07)
-    }
-  } else if (appearance.pattern === 'saddle') {
-    ctx.beginPath()
-    ctx.ellipse(b.x + b.w * 0.5, b.y + b.h * 0.34, b.w * 0.38, b.h * 0.22, 0, 0, Math.PI * 2)
-    ctx.fill()
-  } else if (appearance.pattern === 'speckled') {
-    let seed = 1234567
-    const rnd = (): number => {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff
-      return seed / 0x7fffffff
-    }
-    for (let i = 0; i < 34; i += 1) {
-      const x = b.x + rnd() * b.w
-      const y = b.y + rnd() * b.h
-      const size = 2 + rnd() * 4
-      ctx.fillRect(Math.round(x), Math.round(y), Math.round(size), Math.round(size))
-    }
-  } else if (appearance.pattern === 'masked') {
-    if (side) {
-      ctx.beginPath()
-      ctx.ellipse(b.x + b.w * 0.72, b.y + b.h * 0.2, b.w * 0.18, b.h * 0.14, 0, 0, Math.PI * 2)
-      ctx.fill()
-    } else {
-      ctx.fillRect(b.x + b.w * 0.18, b.y + b.h * 0.12, b.w * 0.64, b.h * 0.12)
-    }
-  } else if (appearance.pattern === 'patch') {
-    ctx.beginPath()
-    ctx.ellipse(b.x + b.w * 0.3, b.y + b.h * 0.28, b.w * 0.16, b.h * 0.14, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.beginPath()
-    ctx.ellipse(b.x + b.w * 0.7, b.y + b.h * 0.58, b.w * 0.2, b.h * 0.16, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
 }
 
 function drawRegion(

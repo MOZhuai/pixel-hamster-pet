@@ -4,7 +4,6 @@ import {
   createDefaultConfig,
   GENDERS,
   PALETTES,
-  PATTERNS,
   PERSONALITIES,
   personalityById
 } from '../../shared/defaults'
@@ -95,7 +94,7 @@ export function mountSettings(root: HTMLElement): void {
           <div class="section pixel-panel">
             <div class="section-head">
               <div class="section-title">外观定制</div>
-              <div class="section-hint">毛色、花纹与体型都会实时预览</div>
+              <div class="section-hint">毛色与体型都会实时预览</div>
             </div>
             <div class="field-grid">
               <div class="field-label">毛色预设</div>
@@ -111,15 +110,6 @@ export function mountSettings(root: HTMLElement): void {
                 <span class="toggle-hint">主毛色</span>
                 <input id="input-accent" class="color-input" type="color" title="耳内 / 脸颊" />
                 <span class="toggle-hint">耳内与脸颊</span>
-              </div>
-              <div class="field-label">花纹</div>
-              <div class="segmented pattern-grid" id="pattern-group">
-                ${PATTERNS.map((item) => `<button data-pattern="${item.id}" title="${item.description}">${item.label}</button>`).join('')}
-              </div>
-              <div class="field-label">花纹颜色</div>
-              <div class="palette-row">
-                <input id="input-pattern-color" class="color-input" type="color" title="花纹颜色" />
-                <span class="toggle-hint">花纹 / 斑点颜色</span>
               </div>
               <div class="field-label">体型预设</div>
               <div class="segmented" id="body-preset-group">
@@ -237,7 +227,6 @@ export function mountSettings(root: HTMLElement): void {
   const nameInput = el<HTMLInputElement>('#input-name')
   const furInput = el<HTMLInputElement>('#input-fur')
   const accentInput = el<HTMLInputElement>('#input-accent')
-  const patternColorInput = el<HTMLInputElement>('#input-pattern-color')
   const roundnessInput = el<HTMLInputElement>('#input-roundness')
   const heightInput = el<HTMLInputElement>('#input-height')
   const accessoryInput = el<HTMLSelectElement>('#input-accessory')
@@ -365,7 +354,6 @@ export function mountSettings(root: HTMLElement): void {
     nameInput.value = draft.name
     furInput.value = draft.appearance.furColor
     accentInput.value = draft.appearance.accentColor
-    patternColorInput.value = draft.appearance.patternColor
     roundnessInput.value = String(draft.appearance.bodyRoundness)
     heightInput.value = String(draft.appearance.bodyHeight)
     accessoryInput.value = draft.appearance.accessory
@@ -382,7 +370,6 @@ export function mountSettings(root: HTMLElement): void {
     setActiveGroup('#gender-group button', 'data-gender', draft.gender)
     setActiveGroup('#personality-group button', 'data-personality', draft.personality)
     setActiveGroup('#body-preset-group button', 'data-preset', '')
-    setActiveGroup('#pattern-group button', 'data-pattern', draft.appearance.pattern)
     const matchedPalette = PALETTES.find(
       (item) =>
         item.furColor === draft.appearance.furColor.toLowerCase() &&
@@ -448,20 +435,6 @@ export function mountSettings(root: HTMLElement): void {
   accentInput.addEventListener('input', () => {
     draft.appearance.accentColor = accentInput.value
     setActiveGroup('#palette-row button', 'data-palette', '')
-  })
-
-  patternColorInput.addEventListener('input', () => {
-    draft.appearance.patternColor = patternColorInput.value
-  })
-
-  root.querySelectorAll<HTMLButtonElement>('#pattern-group button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const value = button.getAttribute('data-pattern')
-      const found = PATTERNS.find((item) => item.id === value)
-      if (!found) return
-      draft.appearance.pattern = found.id
-      setActiveGroup('#pattern-group button', 'data-pattern', found.id)
-    })
   })
 
   root.querySelectorAll<HTMLButtonElement>('#body-preset-group button').forEach((button) => {

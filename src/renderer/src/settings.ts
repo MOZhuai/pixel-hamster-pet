@@ -1,12 +1,4 @@
-import {
-  ACCESSORIES,
-  BODY_PRESETS,
-  createDefaultConfig,
-  GENDERS,
-  PALETTES,
-  PERSONALITIES,
-  personalityById
-} from '../../shared/defaults'
+import { createDefaultConfig, GENDERS, PALETTES, PERSONALITIES, personalityById } from '../../shared/defaults'
 import { getAgeInfo, withBaseAgeDays, withFrozenAge } from '../../shared/age'
 import { clamp } from '../../shared/color'
 import { moodLabel } from '../../shared/stats'
@@ -94,7 +86,7 @@ export function mountSettings(root: HTMLElement): void {
           <div class="section pixel-panel">
             <div class="section-head">
               <div class="section-title">外观定制</div>
-              <div class="section-hint">毛色与体型都会实时预览</div>
+              <div class="section-hint">毛色会实时预览</div>
             </div>
             <div class="field-grid">
               <div class="field-label">毛色预设</div>
@@ -111,24 +103,6 @@ export function mountSettings(root: HTMLElement): void {
                 <input id="input-accent" class="color-input" type="color" title="耳内 / 脸颊" />
                 <span class="toggle-hint">耳内与脸颊</span>
               </div>
-              <div class="field-label">体型预设</div>
-              <div class="segmented" id="body-preset-group">
-                ${BODY_PRESETS.map((item) => `<button data-preset="${item.id}">${item.label}</button>`).join('')}
-              </div>
-              <div class="field-label">圆润度</div>
-              <div class="range-row">
-                <input id="input-roundness" type="range" min="0" max="100" step="1" />
-                <span class="range-value" id="val-roundness">60</span>
-              </div>
-              <div class="field-label">身高</div>
-              <div class="range-row">
-                <input id="input-height" type="range" min="70" max="130" step="1" />
-                <span class="range-value" id="val-height">100</span>
-              </div>
-              <div class="field-label">配饰</div>
-              <select id="input-accessory" class="select-input">
-                ${ACCESSORIES.map((item) => `<option value="${item.id}">${item.label}</option>`).join('')}
-              </select>
             </div>
           </div>
 
@@ -227,9 +201,7 @@ export function mountSettings(root: HTMLElement): void {
   const nameInput = el<HTMLInputElement>('#input-name')
   const furInput = el<HTMLInputElement>('#input-fur')
   const accentInput = el<HTMLInputElement>('#input-accent')
-  const roundnessInput = el<HTMLInputElement>('#input-roundness')
-  const heightInput = el<HTMLInputElement>('#input-height')
-  const accessoryInput = el<HTMLSelectElement>('#input-accessory')
+
   const ageInput = el<HTMLInputElement>('#input-age')
   const frozenInput = el<HTMLInputElement>('#input-frozen')
   const scaleInput = el<HTMLInputElement>('#input-scale')
@@ -241,8 +213,6 @@ export function mountSettings(root: HTMLElement): void {
   const ageDisplay = el<HTMLDivElement>('#age-display')
   const statusEl = el<HTMLSpanElement>('#footer-status')
   const saveButton = el<HTMLButtonElement>('#btn-save')
-  const roundnessValue = el<HTMLSpanElement>('#val-roundness')
-  const heightValue = el<HTMLSpanElement>('#val-height')
   const scaleValue = el<HTMLSpanElement>('#val-scale')
   const updateCurrentEl = el<HTMLDivElement>('#update-current')
   const updateStatusEl = el<HTMLDivElement>('#update-status')
@@ -354,9 +324,6 @@ export function mountSettings(root: HTMLElement): void {
     nameInput.value = draft.name
     furInput.value = draft.appearance.furColor
     accentInput.value = draft.appearance.accentColor
-    roundnessInput.value = String(draft.appearance.bodyRoundness)
-    heightInput.value = String(draft.appearance.bodyHeight)
-    accessoryInput.value = draft.appearance.accessory
     frozenInput.checked = draft.age.frozen
     scaleInput.value = String(draft.preferences.scale)
     topInput.checked = draft.preferences.alwaysOnTop
@@ -364,12 +331,9 @@ export function mountSettings(root: HTMLElement): void {
     wanderInput.checked = draft.preferences.wander
     nameplateInput.checked = draft.preferences.showName
     autolaunchInput.checked = draft.preferences.autoLaunch
-    roundnessValue.textContent = String(Math.round(draft.appearance.bodyRoundness))
-    heightValue.textContent = String(Math.round(draft.appearance.bodyHeight))
     scaleValue.textContent = `${draft.preferences.scale.toFixed(2)}x`
     setActiveGroup('#gender-group button', 'data-gender', draft.gender)
     setActiveGroup('#personality-group button', 'data-personality', draft.personality)
-    setActiveGroup('#body-preset-group button', 'data-preset', '')
     const matchedPalette = PALETTES.find(
       (item) =>
         item.furColor === draft.appearance.furColor.toLowerCase() &&
@@ -435,39 +399,6 @@ export function mountSettings(root: HTMLElement): void {
   accentInput.addEventListener('input', () => {
     draft.appearance.accentColor = accentInput.value
     setActiveGroup('#palette-row button', 'data-palette', '')
-  })
-
-  root.querySelectorAll<HTMLButtonElement>('#body-preset-group button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const value = button.getAttribute('data-preset')
-      const preset = BODY_PRESETS.find((item) => item.id === value)
-      if (!preset) return
-      draft.appearance.bodyRoundness = preset.bodyRoundness
-      draft.appearance.bodyHeight = preset.bodyHeight
-      roundnessInput.value = String(preset.bodyRoundness)
-      heightInput.value = String(preset.bodyHeight)
-      roundnessValue.textContent = String(preset.bodyRoundness)
-      heightValue.textContent = String(preset.bodyHeight)
-      setActiveGroup('#body-preset-group button', 'data-preset', preset.id)
-    })
-  })
-
-  roundnessInput.addEventListener('input', () => {
-    draft.appearance.bodyRoundness = Number(roundnessInput.value)
-    roundnessValue.textContent = roundnessInput.value
-    setActiveGroup('#body-preset-group button', 'data-preset', '')
-  })
-
-  heightInput.addEventListener('input', () => {
-    draft.appearance.bodyHeight = Number(heightInput.value)
-    heightValue.textContent = heightInput.value
-    setActiveGroup('#body-preset-group button', 'data-preset', '')
-  })
-
-  accessoryInput.addEventListener('change', () => {
-    const value = accessoryInput.value
-    const found = ACCESSORIES.find((item) => item.id === value)
-    if (found) draft.appearance.accessory = found.id
   })
 
   ageInput.addEventListener('input', () => {

@@ -45,6 +45,7 @@ jobs:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: 金丝熊桌宠 ${{ inputs.tag || github.ref_name }}
           body_path: .github/release-notes.md
+          draft: true
           files: |
             dist/PixelHamsterPet-Setup-*-x64.exe
             dist/PixelHamsterPet-Setup-*-x64.exe.blockmap

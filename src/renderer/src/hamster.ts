@@ -387,8 +387,8 @@ export function drawHamster(
 
   const stageScale =
     options.stage === 'baby' ? 0.86 : options.stage === 'juvenile' ? 0.94 : options.stage === 'senior' ? 0.98 : 1
-  const bodyScaleX = 0.9 + (appearance.bodyRoundness / 100) * 0.2
-  const bodyScaleY = 0.96 + (appearance.bodyHeight / 100) * 0.08
+  const bodyScaleX = 1
+  const bodyScaleY = 1
   const view = options.view ?? viewForPose(pose)
   const facing = options.facing ?? 'right'
   const flip = facing === 'left' && view === 'side'
@@ -430,32 +430,32 @@ export function drawHamster(
 
   switch (pose) {
     case 'walk': {
-      drawnRect = drawClip('walk', 70, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
+      drawClip('walk', 70, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
       break
     }
     case 'run': {
       if (options.wheel && props?.['wheel']) {
         drawProp(ctx, props['wheel'], 214, 214, 120, GROUND + 2)
       }
-      drawnRect = drawClip('run', 50, 150 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND - 6, flip)
+      drawClip('run', 50, 150 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND - 6, flip)
       break
     }
     case 'eat':
     case 'chew': {
-      drawnRect = drawClip('eat', 100, baseW, baseH, GROUND, false)
+      drawClip('eat', 100, baseW, baseH, GROUND, false)
       break
     }
     case 'groom': {
-      drawnRect = drawClip('groom', 110, baseW, baseH, GROUND, false)
+      drawClip('groom', 110, baseW, baseH, GROUND, false)
       break
     }
     case 'sniff': {
-      drawnRect = drawClip('sniff', 90, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, false)
+      drawClip('sniff', 90, 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, false)
       break
     }
     case 'stretch':
     case 'yawn': {
-      drawnRect = drawClip('stretch', 100, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, false)
+      drawClip('stretch', 100, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, false)
       break
     }
     case 'dig': {
@@ -469,7 +469,7 @@ export function drawHamster(
       break
     }
     case 'drag': {
-      drawnRect = drawClip('drag', 90, baseW, baseH, GROUND, false)
+      drawClip('drag', 90, baseW, baseH, GROUND, false)
       break
     }
     case 'happy': {
@@ -484,71 +484,29 @@ export function drawHamster(
       break
     }
     case 'sad': {
-      drawnRect = drawClip('sad', 200, baseW, baseH, GROUND + 3, false)
+      drawClip('sad', 200, baseW, baseH, GROUND + 3, false)
       break
     }
     case 'idle':
     default: {
       if (view === 'back') {
-        drawnRect = drawStatic('back', baseW, baseH, GROUND, false, {
+        drawStatic('back', baseW, baseH, GROUND, false, {
           scaleY: 1 + Math.sin(t * 1.3) * 0.01
         })
       } else if (view === 'side') {
-        drawnRect = drawStatic('side', 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip, {
+        drawStatic('side', 170 * stageScale * bodyScaleX, 126 * stageScale * bodyScaleY, GROUND, flip, {
           scaleY: 1 + Math.sin(t * 1.3) * 0.01
         })
       } else {
-        drawnRect = drawClip('idle', 100, baseW, baseH, GROUND, false)
+        drawClip('idle', 100, baseW, baseH, GROUND, false)
       }
       break
     }
   }
 
-  drawAccessory(ctx, appearance, drawnRect, view, flip)
   void options.blink
   void options.mood
   void options.wheelPhase
-}
-
-function drawAccessory(
-  ctx: CanvasRenderingContext2D,
-  appearance: Appearance,
-  rect: Rect,
-  view: ViewAngle,
-  flip: boolean
-): void {
-  if (appearance.accessory === 'none') return
-  const p = Math.max(2, Math.round(rect.w / 46))
-  const x = view === 'side' ? rect.x + rect.w * (flip ? 0.28 : 0.72) : rect.x + rect.w * 0.5
-  const y = view === 'side' ? rect.y + rect.h * 0.12 : rect.y + rect.h * 0.06
-
-  ctx.save()
-  ctx.imageSmoothingEnabled = false
-  if (appearance.accessory === 'bow') {
-    ctx.fillStyle = '#c73d5f'
-    ctx.fillRect(Math.round(x - p * 3), Math.round(y), p * 2, p * 2)
-    ctx.fillRect(Math.round(x + p), Math.round(y), p * 2, p * 2)
-    ctx.fillStyle = '#ff9eb2'
-    ctx.fillRect(Math.round(x - p * 2), Math.round(y + p * 0.4), p, p)
-    ctx.fillRect(Math.round(x + p), Math.round(y + p * 0.4), p, p)
-    ctx.fillStyle = '#ffd9e2'
-    ctx.fillRect(Math.round(x - p * 0.5), Math.round(y + p * 0.4), p, p)
-  } else if (appearance.accessory === 'leaf') {
-    ctx.fillStyle = '#3f8f5a'
-    ctx.fillRect(Math.round(x - p), Math.round(y - p), p * 2, p * 2)
-    ctx.fillStyle = '#79c98d'
-    ctx.fillRect(Math.round(x - p * 0.5), Math.round(y - p * 0.5), p, p)
-  } else if (appearance.accessory === 'scarf') {
-    const scarfY = rect.y + rect.h * 0.42
-    ctx.fillStyle = '#b8465a'
-    ctx.fillRect(Math.round(rect.x + rect.w * 0.22), Math.round(scarfY), Math.round(rect.w * 0.56), p * 2)
-    ctx.fillStyle = '#e2728a'
-    ctx.fillRect(Math.round(rect.x + rect.w * 0.22), Math.round(scarfY), Math.round(rect.w * 0.56), p)
-    ctx.fillStyle = '#b8465a'
-    const tailX = flip ? rect.x + rect.w * 0.3 : rect.x + rect.w * 0.66
-    ctx.fillRect(Math.round(tailX), Math.round(scarfY + p * 2), p * 3, p * 4)
-  }
-  ctx.restore()
 }
 
 function drawZzz(ctx: CanvasRenderingContext2D, x: number, y: number, t: number): void {

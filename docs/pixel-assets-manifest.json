@@ -1,5 +1,5 @@
 {
-  "style": "32x32 pixel art, 12 colors, light blue outline, 8 frames per clip",
+  "style": "16x16 pixel art, <=8 colors, single-layer light blue outline, white background, hard edges",
   "assets": [
     {
       "type": "character",

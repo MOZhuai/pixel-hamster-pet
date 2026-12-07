@@ -1,5 +1,5 @@
 {
-  "style": "16x16 pixel art, <=8 colors, single-layer light blue outline, white background, hard edges",
+  "style": "16x16 pixel art, <=8 colors, no blue outline, white background, 12 frames per clip, hard edges",
   "assets": [
     {
       "type": "character",
@@ -71,6 +71,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "idle",
+      "frame": 9,
+      "file": "animations/idle_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 10,
+      "file": "animations/idle_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 11,
+      "file": "animations/idle_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "idle",
+      "frame": 12,
+      "file": "animations/idle_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "walk",
       "frame": 1,
       "file": "animations/walk_01.png"
@@ -116,6 +140,30 @@
       "clip": "walk",
       "frame": 8,
       "file": "animations/walk_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 9,
+      "file": "animations/walk_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 10,
+      "file": "animations/walk_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 11,
+      "file": "animations/walk_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "walk",
+      "frame": 12,
+      "file": "animations/walk_12.png"
     },
     {
       "type": "animation_frame",
@@ -167,6 +215,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "run",
+      "frame": 9,
+      "file": "animations/run_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 10,
+      "file": "animations/run_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 11,
+      "file": "animations/run_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "run",
+      "frame": 12,
+      "file": "animations/run_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "eat",
       "frame": 1,
       "file": "animations/eat_01.png"
@@ -212,6 +284,30 @@
       "clip": "eat",
       "frame": 8,
       "file": "animations/eat_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 9,
+      "file": "animations/eat_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 10,
+      "file": "animations/eat_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 11,
+      "file": "animations/eat_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "eat",
+      "frame": 12,
+      "file": "animations/eat_12.png"
     },
     {
       "type": "animation_frame",
@@ -263,6 +359,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "groom",
+      "frame": 9,
+      "file": "animations/groom_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 10,
+      "file": "animations/groom_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 11,
+      "file": "animations/groom_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "groom",
+      "frame": 12,
+      "file": "animations/groom_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "sleep",
       "frame": 1,
       "file": "animations/sleep_01.png"
@@ -308,6 +428,30 @@
       "clip": "sleep",
       "frame": 8,
       "file": "animations/sleep_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 9,
+      "file": "animations/sleep_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 10,
+      "file": "animations/sleep_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 11,
+      "file": "animations/sleep_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sleep",
+      "frame": 12,
+      "file": "animations/sleep_12.png"
     },
     {
       "type": "animation_frame",
@@ -359,6 +503,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 9,
+      "file": "animations/sniff_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 10,
+      "file": "animations/sniff_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 11,
+      "file": "animations/sniff_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sniff",
+      "frame": 12,
+      "file": "animations/sniff_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "dig",
       "frame": 1,
       "file": "animations/dig_01.png"
@@ -404,6 +572,30 @@
       "clip": "dig",
       "frame": 8,
       "file": "animations/dig_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 9,
+      "file": "animations/dig_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 10,
+      "file": "animations/dig_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 11,
+      "file": "animations/dig_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "dig",
+      "frame": 12,
+      "file": "animations/dig_12.png"
     },
     {
       "type": "animation_frame",
@@ -455,6 +647,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 9,
+      "file": "animations/stretch_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 10,
+      "file": "animations/stretch_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 11,
+      "file": "animations/stretch_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "stretch",
+      "frame": 12,
+      "file": "animations/stretch_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "drag",
       "frame": 1,
       "file": "animations/drag_01.png"
@@ -500,6 +716,30 @@
       "clip": "drag",
       "frame": 8,
       "file": "animations/drag_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 9,
+      "file": "animations/drag_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 10,
+      "file": "animations/drag_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 11,
+      "file": "animations/drag_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "drag",
+      "frame": 12,
+      "file": "animations/drag_12.png"
     },
     {
       "type": "animation_frame",
@@ -551,6 +791,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "happy",
+      "frame": 9,
+      "file": "animations/happy_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 10,
+      "file": "animations/happy_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 11,
+      "file": "animations/happy_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "happy",
+      "frame": 12,
+      "file": "animations/happy_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "play",
       "frame": 1,
       "file": "animations/play_01.png"
@@ -599,6 +863,30 @@
     },
     {
       "type": "animation_frame",
+      "clip": "play",
+      "frame": 9,
+      "file": "animations/play_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 10,
+      "file": "animations/play_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 11,
+      "file": "animations/play_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "play",
+      "frame": 12,
+      "file": "animations/play_12.png"
+    },
+    {
+      "type": "animation_frame",
       "clip": "sad",
       "frame": 1,
       "file": "animations/sad_01.png"
@@ -644,6 +932,30 @@
       "clip": "sad",
       "frame": 8,
       "file": "animations/sad_08.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 9,
+      "file": "animations/sad_09.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 10,
+      "file": "animations/sad_10.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 11,
+      "file": "animations/sad_11.png"
+    },
+    {
+      "type": "animation_frame",
+      "clip": "sad",
+      "frame": 12,
+      "file": "animations/sad_12.png"
     }
   ]
 }

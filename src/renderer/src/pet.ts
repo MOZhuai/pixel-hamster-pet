@@ -6,6 +6,7 @@ import type {
   ActionType,
   AgeInfo,
   Facing,
+  MoveDirection,
   PetConfig,
   PetStats,
   PoseState,
@@ -43,6 +44,7 @@ export function mountPet(root: HTMLElement): void {
   let poseUntil = 0
   let view: ViewAngle = 'front'
   let facing: Facing = 'right'
+  let direction: MoveDirection = 'down'
 
   let dragging = false
   let dragCandidate = false
@@ -57,7 +59,7 @@ export function mountPet(root: HTMLElement): void {
 
   let wandering = false
   let wanderUntil = 0
-  let wanderDir = 1
+  let wanderDir: MoveDirection = 'right'
   let wanderAccum = 0
   let nextWander = performance.now() + 8000
 
@@ -80,6 +82,18 @@ export function mountPet(root: HTMLElement): void {
   function setPose(next: PoseState, duration = 0): void {
     pose = next
     poseUntil = duration > 0 ? performance.now() + duration : 0
+  }
+
+  function directionForVector(dx: number, dy: number): MoveDirection {
+    if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'right' : 'left'
+    return dy >= 0 ? 'down' : 'up'
+  }
+
+  function directionVector(dir: MoveDirection): { x: number; y: number } {
+    if (dir === 'up') return { x: 0, y: -1 }
+    if (dir === 'down') return { x: 0, y: 1 }
+    if (dir === 'left') return { x: -1, y: 0 }
+    return { x: 1, y: 0 }
   }
 
   function showSpeech(text: string, duration = 4000): void {
@@ -219,6 +233,7 @@ export function mountPet(root: HTMLElement): void {
     treatPos.y += stepY
     view = 'side'
     facing = stepX >= 0 ? 'right' : 'left'
+    direction = directionForVector(stepX, stepY)
     pose = 'walk'
     poseUntil = 0
   }
@@ -226,10 +241,12 @@ export function mountPet(root: HTMLElement): void {
   function startWander(now: number): void {
     wandering = true
     wanderUntil = now + 900 + Math.random() * 1700
-    wanderDir = Math.random() < 0.5 ? -1 : 1
+    const dirs: MoveDirection[] = ['up', 'down', 'left', 'right']
+    wanderDir = dirs[Math.floor(Math.random() * dirs.length)]
+    direction = wanderDir
     wanderAccum = 0
-    view = 'side'
-    facing = wanderDir > 0 ? 'right' : 'left'
+    view = 'front'
+    facing = wanderDir === 'left' ? 'left' : 'right'
     setPose('walk')
     nextWander = now + 15000 + Math.random() * 22000
   }
@@ -390,10 +407,11 @@ export function mountPet(root: HTMLElement): void {
         pose = 'idle'
         view = randomIdleView()
       } else {
-        wanderAccum += wanderDir * 44 * delta
+        wanderAccum += 44 * delta
         if (Math.abs(wanderAccum) >= 1) {
           const step = Math.trunc(wanderAccum)
-          window.hamster.nudge(step, 0)
+          const vector = directionVector(wanderDir)
+          window.hamster.nudge(vector.x * step, vector.y * step)
           wanderAccum -= step
         }
       }
@@ -441,6 +459,7 @@ export function mountPet(root: HTMLElement): void {
       mood: stats?.mood,
       view,
       facing,
+      direction,
       stage: ageInfo?.stage,
       wheel: wheelActive,
       wheelPhase

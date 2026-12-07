@@ -1,5 +1,5 @@
 import { hexToRgb } from '../../shared/color'
-import type { Appearance, Facing, PoseState, Stage, ViewAngle } from '../../shared/types'
+import type { Appearance, Facing, MoveDirection, PoseState, Stage, ViewAngle } from '../../shared/types'
 import { PIXEL_ASSET_URLS, type PixelClipId } from './pixel-assets'
 
 const VIEW = 240
@@ -10,6 +10,7 @@ export interface DrawOptions {
   mood?: number
   view?: ViewAngle
   facing?: Facing
+  direction?: MoveDirection
   stage?: Stage
   wheel?: boolean
   wheelPhase?: number
@@ -391,6 +392,7 @@ export function drawHamster(
   const bodyScaleY = 1
   const view = options.view ?? viewForPose(pose)
   const facing = options.facing ?? 'right'
+  const direction = options.direction ?? (facing === 'left' ? 'left' : 'right')
   const flip = facing === 'left' && view === 'side'
   const t = timeMs / 1000
   const baseW = 150 * stageScale * bodyScaleX
@@ -430,7 +432,15 @@ export function drawHamster(
 
   switch (pose) {
     case 'walk': {
-      drawClip('walk', 70, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, flip)
+      const walkClip: PixelClipId =
+        direction === 'up'
+          ? 'walk_up'
+          : direction === 'down'
+            ? 'walk_down'
+            : direction === 'left'
+              ? 'walk_left'
+              : 'walk_right'
+      drawClip(walkClip, 180, 180 * stageScale * bodyScaleX, 130 * stageScale * bodyScaleY, GROUND, false)
       break
     }
     case 'run': {

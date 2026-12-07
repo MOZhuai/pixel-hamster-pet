@@ -15,7 +15,10 @@ import desk from './assets/pixel/scenes/desk.png'
 
 export type PixelClipId =
   | 'idle'
-  | 'walk'
+  | 'walk_down'
+  | 'walk_up'
+  | 'walk_left'
+  | 'walk_right'
   | 'run'
   | 'eat'
   | 'groom'
@@ -36,7 +39,10 @@ const animationModules = import.meta.glob('./assets/pixel/animations/*.png', {
 
 const CLIP_IDS: PixelClipId[] = [
   'idle',
-  'walk',
+  'walk_down',
+  'walk_up',
+  'walk_left',
+  'walk_right',
   'run',
   'eat',
   'groom',

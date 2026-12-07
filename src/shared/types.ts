@@ -12,6 +12,8 @@ export type ViewAngle = 'front' | 'side' | 'back'
 
 export type Facing = 'left' | 'right'
 
+export type MoveDirection = 'up' | 'down' | 'left' | 'right'
+
 export type PoseState =
   | 'idle'
   | 'walk'
